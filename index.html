@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CreditLens | BOCHK Alternative Credit Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── CreditLens x BOCHK Challenge 2026 colour system ──
+   Maroon ink 2B080C structure (the official deep-crimson key visual) · BOC red B50029 lead accent
+   (alerts, hero numerals, active node) · champagne gold C9912E secondary (SME, portal, positive)
+   Status tiers use a clear traffic light: green 2E9E5B stable/healthy, amber D9772B watch, red B50029 alert.
+   Gold stays as the brand and radar-instrument accent. Warm paper F7F2EC cards.
+   Mirrors the official competition palette sampled from the key visual; darker text derivatives
+   Darker text variants (15703D green, 974C16 amber, 8A1F1F red) are used where WCAG contrast requires. */
+:root {
+  --navy:#2B080C; --navy2:#351016; --navy3:#55302F;
+  --navy-wash:#F3EDE7; --navy-wash2:#E7DCD2;
+  --red:#B50029; --red-text:#8A1F1F; --red-bg:#F8E9EC;
+  --teal:#C9912E; --teal-dk:#9A7220; --teal-bg:#F6ECD9;
+  --good:#2E9E5B; --good-text:#15703D; --good-bg:#E7F4EC;
+  --amber:#D9772B; --amber-text:#974C16; --amber-bg:#FBEADF;
+  --slate:#5C463F; --slate2:#8A6F68; --slate3:#C7B8B0;
+  --bg:#F7F2EC; --bg2:#EBE1D7; --white:#FFFFFF;
+  --border:rgba(43,8,12,0.10); --border2:rgba(43,8,12,0.18);
+  --text:#2B080C; --text2:#4A302C; --text3:#9A8078;
+  --shadow:0 2px 12px rgba(43,8,12,0.08);
+  --shadow2:0 8px 30px rgba(43,8,12,0.16);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:14px;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+h1,h2,h3{font-family:'DM Serif Display',serif;font-weight:400;}
+
+/* TOPBAR */
+#topbar{background:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:58px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,0.25);}
+.logo{display:flex;align-items:center;gap:11px;}
+.logo-icon{width:34px;height:34px;border-radius:50%;background:#1A0507;border:1px solid rgba(201,145,46,0.45);display:flex;align-items:center;justify-content:center;}
+.logo-icon svg{display:block;}
+@keyframes blipPulse{0%,100%{opacity:1}50%{opacity:0.35}}
+.blip{animation:blipPulse 1.8s infinite;}
+.logo-name{font-family:'DM Serif Display',serif;font-size:20px;color:#fff;letter-spacing:0.02em;}
+.logo-tag{font-size:11px;color:#E3C078;letter-spacing:0.06em;font-weight:500;margin-left:4px;background:rgba(201,145,46,0.16);border:1px solid rgba(201,145,46,0.3);padding:2px 8px;border-radius:4px;}
+.top-nav{display:flex;gap:4px;}
+.top-btn{padding:8px 18px;border-radius:6px;font-size:13px;font-weight:500;border:1.5px solid transparent;cursor:pointer;transition:all 0.18s;color:var(--slate3);background:transparent;display:flex;align-items:center;gap:7px;font-family:'DM Sans',sans-serif;}
+.top-btn:hover{color:#fff;background:rgba(255,255,255,0.07);}
+.top-btn.active{background:var(--teal-dk);color:#fff;border-color:var(--teal);box-shadow:0 2px 10px rgba(201,145,46,0.35);}
+.top-right{display:flex;align-items:center;gap:14px;}
+.notif-wrap{position:relative;cursor:pointer;font-size:20px;}
+.notif-badge{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;font-size:9px;font-weight:700;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(181,0,41,0.3)}50%{box-shadow:0 0 0 6px rgba(181,0,41,0.1)}}
+.top-user{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--slate3);}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--navy3);border:1.5px solid var(--teal);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#E3C078;}
+
+/* VIEWS */
+.view{display:none;}
+.view.active{display:block;animation:fadeUp 0.25s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* LAYOUT */
+.page-wrap{max-width:1200px;margin:0 auto;padding:28px 28px 70px;}
+.page-title{font-size:26px;color:var(--navy);margin-bottom:4px;}
+.page-sub{font-size:13px;color:var(--text3);margin-bottom:26px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid-2-3{display:grid;grid-template-columns:2fr 3fr;gap:18px;}
+
+/* CARDS */
+.card{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:20px;box-shadow:var(--shadow);margin-bottom:18px;}
+.card-title{font-size:11px;font-weight:600;letter-spacing:0.07em;color:var(--slate2);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.card-title-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;color:var(--navy);}
+.card-title-icon svg{stroke:currentColor;}
+.card-title-icon[style*="teal-bg"],.card-title-icon[style*="F6ECD9"]{color:#7A5A1E;}
+.card-title-icon[style*="amber-bg"],.card-title-icon[style*="FBEEDD"]{color:#974C16;}
+.card-title-icon[style*="red-bg"],.card-title-icon[style*="F8E9EC"]{color:#8A1F1F;}
+.consent-icon svg{stroke:currentColor;color:var(--slate);}
+.consent-src.on .consent-icon svg{color:#7A5A1E;}
+.action-ico svg{stroke:currentColor;}
+.action-ico.up svg{color:#15703D;}
+.action-ico.warn svg{color:#974C16;}
+.action-ico.down svg{color:#8A1F1F;}
+
+/* METRICS */
+.metric{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.metric::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:12px 0 0 12px;}
+.metric.m-red::before{background:var(--red);}
+.metric.m-amber::before{background:var(--amber);}
+.metric.m-teal::before{background:var(--good);}
+.metric.m-navy::before{background:var(--navy3);}
+.metric-label{font-size:11px;color:var(--text3);font-weight:500;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:8px;}
+.metric-val{font-size:28px;font-family:'DM Serif Display',serif;}
+.metric-val.red{color:var(--red);}.metric-val.amber{color:var(--amber-text);}.metric-val.teal{color:var(--good-text);}.metric-val.navy{color:var(--navy);}
+.metric-sub{font-size:11px;margin-top:5px;font-weight:500;}
+.metric-sub.red{color:var(--red-text);}.metric-sub.amber{color:var(--amber-text);}.metric-sub.teal{color:var(--good-text);}.metric-sub.slate{color:var(--slate2);}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;}
+.tbl th{text-align:left;padding:9px 12px;font-size:10.5px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;background:var(--bg);border-bottom:1px solid var(--border2);}
+.tbl th:first-child{border-radius:8px 0 0 0;}.tbl th:last-child{border-radius:0 8px 0 0;}
+.tbl td{padding:12px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tbody tr{transition:background 0.12s;cursor:pointer;}
+.tbl tbody tr:hover td{background:#FAF6F1;}
+
+/* PILLS */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:0.02em;white-space:nowrap;}
+.p-red{background:var(--red-bg);color:var(--red-text);border:1px solid rgba(181,0,41,0.22);}
+.p-amber{background:var(--amber-bg);color:var(--amber-text);border:1px solid rgba(194,98,46,0.35);}
+.p-teal{background:var(--good-bg);color:var(--good-text);border:1px solid rgba(46,158,91,0.28);}
+.p-navy{background:var(--navy-wash);color:var(--navy);border:1px solid var(--border2);}
+.p-slate{background:var(--bg2);color:var(--slate);border:1px solid var(--border2);}
+
+/* FILTER BAR (deck p.13: filter by sector, size, location) */
+.filter-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;}
+.filter-bar label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;}
+.filter-sel{padding:7px 10px;border:1px solid var(--border2);border-radius:7px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--text2);background:var(--white);cursor:pointer;}
+.filter-count{margin-left:auto;font-size:11px;color:var(--text3);}
+
+/* SUBNAV */
+.subnav{display:flex;gap:4px;margin-bottom:22px;border-bottom:1px solid var(--border);padding-bottom:0;}
+.sub-btn{font-size:12px;font-weight:600;padding:8px 16px;border:none;background:none;cursor:pointer;color:var(--text3);border-bottom:2.5px solid transparent;transition:all 0.15s;letter-spacing:0.03em;margin-bottom:-1px;font-family:'DM Sans',sans-serif;}
+.sub-btn:hover{color:var(--navy);}
+.sub-btn.active{color:var(--navy);border-bottom-color:var(--teal);}
+.notif-dot{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:#fff;font-size:9px;font-weight:700;width:16px;height:16px;border-radius:50%;margin-left:5px;vertical-align:middle;}
+
+/* ALERTS */
+.alert-card{border-radius:10px;padding:15px 16px;margin-bottom:12px;border-left:4px solid;position:relative;overflow:hidden;}
+.alert-red{background:var(--red-bg);border-left-color:var(--red);}
+.alert-amber{background:var(--amber-bg);border-left-color:var(--amber);}
+.alert-company{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.alert-desc{font-size:12px;color:var(--text2);line-height:1.55;}
+.alert-meta{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap;align-items:center;}
+.alert-action{margin-left:auto;font-size:11px;font-weight:600;color:var(--navy);cursor:pointer;display:flex;align-items:center;gap:4px;padding:5px 12px;border-radius:6px;background:var(--navy-wash);border:1px solid var(--border2);text-decoration:none;transition:background 0.15s;}
+.alert-action:hover{background:var(--navy-wash2);}
+
+/* OPP CARDS */
+.opp-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);transition:box-shadow 0.15s,transform 0.15s;}
+.opp-card:hover{box-shadow:var(--shadow2);transform:translateY(-1px);}
+.opp-rank{width:32px;height:32px;border-radius:50%;flex-shrink:0;background:var(--teal-dk);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;}
+
+/* SIGNAL BARS */
+.shap-row{margin-bottom:13px;}
+.shap-top{display:flex;align-items:center;gap:12px;}
+.shap-label{font-size:12px;color:var(--text2);width:170px;flex-shrink:0;font-weight:600;}
+.shap-track{flex:1;height:9px;background:var(--bg2);border-radius:5px;overflow:hidden;}
+.shap-fill{height:100%;border-radius:5px;transition:width 0.5s cubic-bezier(.4,0,.2,1);}
+.shap-val{font-size:12px;font-weight:600;width:104px;text-align:right;}
+.shap-sub{font-size:10.5px;color:var(--text3);margin-top:3px;margin-left:182px;}
+
+/* PEER BAR */
+.peer-track{position:relative;height:10px;background:var(--bg2);border-radius:5px;margin:14px 0 6px;}
+.peer-fill{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--teal);opacity:0.35;}
+.peer-marker{position:absolute;top:-5px;width:3px;height:20px;border-radius:2px;background:var(--teal-dk);}
+.peer-scale{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);}
+
+/* ACTIONS */
+.action-item{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px;background:var(--white);}
+.action-ico{width:34px;height:34px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.action-ico.up{background:var(--good-bg);}.action-ico.warn{background:var(--amber-bg);}.action-ico.down{background:var(--red-bg);}
+.action-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.action-desc{font-size:12px;color:var(--text2);line-height:1.55;}
+.action-pts{margin-top:6px;display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:5px;}
+.action-pts.up{background:var(--good-bg);color:var(--good-text);}.action-pts.warn{background:var(--amber-bg);color:var(--amber-text);}
+
+/* SIMULATOR */
+.sim-control{margin-bottom:16px;}
+.sim-label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.sim-label{font-size:12px;font-weight:600;color:var(--text2);}
+.sim-value{font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+input[type=range]{width:100%;accent-color:var(--teal-dk);cursor:pointer;}
+
+/* LIVE DEMO STRIP (Phase 0: a 60-day inflow drop fires the alert in real time) */
+.demo-strip{background:var(--navy);border-radius:14px;padding:22px 26px;margin-bottom:18px;color:#fff;display:flex;gap:20px;align-items:center;box-shadow:var(--shadow2);position:relative;overflow:hidden;}
+.demo-strip::before{content:'';position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;border:1px solid rgba(201,145,46,0.18);}
+.demo-strip::after{content:'';position:absolute;right:-20px;top:-20px;width:160px;height:160px;border-radius:50%;border:1px solid rgba(201,145,46,0.25);}
+.demo-title{font-family:'DM Serif Display',serif;font-size:19px;margin-bottom:4px;}
+.demo-desc{font-size:12px;color:var(--slate3);line-height:1.6;max-width:560px;}
+.btn-demo{background:var(--red);color:#fff;border:none;border-radius:8px;padding:11px 22px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.18s;box-shadow:0 2px 12px rgba(181,0,41,0.45);white-space:nowrap;}
+.btn-demo:hover{background:#8A1F1F;}
+.btn-demo:disabled{opacity:0.55;cursor:default;}
+.btn-ghost{background:transparent;color:var(--slate3);border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:11px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.18s;white-space:nowrap;}
+.btn-ghost:hover{color:#fff;border-color:rgba(255,255,255,0.5);}
+.demo-progress{height:7px;background:rgba(255,255,255,0.12);border-radius:4px;overflow:hidden;margin-top:10px;max-width:560px;}
+.demo-progress-fill{height:100%;width:0%;background:var(--teal);border-radius:4px;transition:width 0.08s linear;}
+.demo-day{font-size:11px;color:#E3C078;font-weight:600;margin-top:6px;font-family:'JetBrains Mono',monospace;}
+.demo-fired{display:none;margin-top:10px;background:rgba(181,0,41,0.18);border:1px solid rgba(181,0,41,0.5);border-radius:8px;padding:9px 13px;font-size:12px;color:#F6DADF;font-weight:600;max-width:560px;}
+
+/* HEAD-START TIMELINE (deck p.16) */
+.timeline-card{display:none;}
+.tl-wrap{position:relative;margin:34px 8px 10px;}
+.tl-line{position:absolute;left:0;right:0;top:7px;height:2px;background:var(--navy-wash2);}
+.tl-band{position:absolute;left:0;width:33.3%;top:-22px;bottom:auto;height:20px;background:var(--teal-bg);border:1px dashed rgba(201,145,46,0.5);border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-style:italic;font-size:11px;color:var(--teal-dk);}
+.tl-nodes{display:flex;position:relative;}
+.tl-node{flex:1;text-align:center;}
+.tl-node:first-child{text-align:left;}
+.tl-node:last-child{text-align:right;}
+.tl-dot{width:16px;height:16px;border-radius:50%;margin:0 auto 8px;border:3px solid #fff;box-shadow:0 0 0 1px var(--border2);}
+.tl-node:first-child .tl-dot{margin-left:0;}
+.tl-node:last-child .tl-dot{margin-right:0;margin-left:auto;}
+.tl-day{font-size:11px;font-weight:700;margin-bottom:2px;}
+.tl-label{font-size:11px;color:var(--text2);line-height:1.4;}
+
+/* CONSENT */
+.consent-steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:20px;}
+.consent-step{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow);}
+.consent-step-num{width:24px;height:24px;border-radius:50%;background:var(--teal-dk);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
+.consent-step-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px;}
+.consent-step-desc{font-size:11px;color:var(--text3);line-height:1.55;}
+.consent-arrow{display:flex;align-items:center;color:var(--slate3);font-size:18px;}
+.consent-src{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:10px;margin-bottom:8px;border:1.5px solid var(--border);background:var(--white);transition:all 0.2s;}
+.consent-src.on{border-color:var(--teal);background:var(--teal-bg);}
+.consent-icon{width:36px;height:36px;border-radius:8px;flex-shrink:0;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:17px;}
+.toggle{margin-left:auto;padding:5px 16px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all 0.18s;font-family:'DM Sans',sans-serif;}
+.toggle.on{background:var(--good);color:#fff;box-shadow:0 2px 8px rgba(46,158,91,0.32);}
+.toggle.off{background:var(--bg2);color:var(--slate2);border:1px solid var(--border2);}
+.store-row{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:var(--text2);line-height:1.5;padding:6px 0;}
+.store-ico{flex-shrink:0;font-weight:700;}
+
+/* SME HERO */
+.sme-hero{background:var(--navy);border-radius:14px;padding:24px 28px;margin-bottom:20px;position:relative;overflow:hidden;box-shadow:var(--shadow2);display:flex;justify-content:space-between;gap:18px;align-items:flex-start;}
+.sme-hero::before{content:'';position:absolute;right:-50px;top:-50px;width:220px;height:220px;border-radius:50%;border:1px solid rgba(201,145,46,0.22);}
+.sme-hero::after{content:'';position:absolute;right:-10px;top:-10px;width:130px;height:130px;border-radius:50%;border:1px solid rgba(201,145,46,0.3);}
+.sme-hero-chip{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:rgba(255,255,255,0.88);font-size:11px;padding:4px 11px;border-radius:5px;font-weight:500;}
+.persona-sel{position:relative;z-index:2;background:var(--navy3);color:#fff;border:1px solid rgba(201,145,46,0.45);border-radius:7px;padding:8px 12px;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;}
+
+/* INFO BOX */
+.info-box{background:var(--navy-wash);border:1px solid var(--border2);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--text2);line-height:1.6;display:flex;gap:10px;align-items:flex-start;}
+.info-box.teal{background:var(--good-bg);border-color:rgba(46,158,91,0.32);}
+.info-box.red{background:var(--red-bg);border-color:rgba(181,0,41,0.25);}
+
+/* BUTTONS */
+.btn-primary{background:var(--navy);color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.18s;box-shadow:0 2px 8px rgba(43,8,12,0.2);}
+.btn-primary:hover{background:var(--navy3);}
+.btn-teal{background:var(--teal-dk);color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.18s;box-shadow:0 2px 10px rgba(154,114,32,0.35);}
+.btn-teal:hover{background:#7A5A1E;}
+
+/* INGEST */
+.ingest-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);}
+.ingest-row:last-child{border-bottom:none;}
+.ingest-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-right:10px;}
+.live-dot{background:var(--teal);animation:blink 1.5s infinite;}
+.sync-dot{background:var(--slate3);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.35}}
+
+/* GAUGE */
+.gauge-center{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;}
+
+/* CHART */
+.chart-wrap{position:relative;height:220px;}
+
+/* REPORT MODAL (deck p.13: per-deal data package) */
+#rpt-overlay{display:none;position:fixed;inset:0;background:rgba(43,8,12,0.55);z-index:200;align-items:flex-start;justify-content:center;padding:48px 20px;overflow-y:auto;}
+#rpt-overlay.open{display:flex;}
+.rpt{background:#fff;border-radius:14px;max-width:760px;width:100%;box-shadow:var(--shadow2);animation:fadeUp 0.22s ease;}
+.rpt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px 24px 14px;border-bottom:1px solid var(--border);}
+.rpt-close{background:none;border:none;font-size:20px;color:var(--text3);cursor:pointer;line-height:1;padding:4px;}
+.rpt-close:hover{color:var(--navy);}
+.rpt-body{padding:20px 24px;}
+.rpt-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+.rpt-dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:12.5px;align-items:center;}
+.rpt-dl dt{color:var(--text3);font-weight:600;}
+.rpt-dl dd{color:var(--text);font-weight:500;}
+.rpt-spark-cap{font-size:10.5px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin:12px 0 6px;}
+.rpt-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px 20px;border-top:1px solid var(--border);}
+#toast{position:fixed;bottom:46px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;font-size:12.5px;padding:10px 18px;border-radius:8px;box-shadow:var(--shadow2);z-index:300;display:none;}
+
+/* FOOTER */
+.bochk-bar{position:fixed;bottom:0;left:0;right:0;height:28px;background:var(--navy);display:flex;align-items:center;justify-content:center;gap:18px;font-size:10.5px;color:rgba(255,255,255,0.4);border-top:1px solid rgba(201,145,46,0.35);z-index:99;}
+.bochk-bar span{color:#E3C078;font-weight:500;}
+/* GRID-3 */
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+
+/* LIVE SIGNAL FEED */
+.feed-list{max-height:248px;overflow:hidden;}
+.feed-row{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:11.5px;line-height:1.45;color:var(--text2);background:var(--bg);border-left:3px solid transparent;animation:feedIn 0.45s ease;}
+.feed-row.pos{border-left-color:var(--teal);}
+.feed-row.neg{border-left-color:var(--amber);}
+.feed-row.bad{border-left-color:var(--red);}
+.feed-time{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);white-space:nowrap;padding-top:1px;}
+@keyframes feedIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.feed-live{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--teal-dk);font-weight:700;letter-spacing:0.05em;}
+.feed-live::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--teal);animation:blink 1.5s infinite;}
+
+/* MONITORING TIMELINE SCRUBBER */
+.scrub-bar{display:flex;gap:12px;align-items:center;background:var(--navy-wash);border:1px solid var(--border);border-radius:9px;padding:9px 14px;margin-bottom:14px;}
+.scrub-play{width:30px;height:30px;border-radius:50%;border:none;background:var(--navy);color:#fff;cursor:pointer;font-size:11px;flex-shrink:0;transition:background 0.15s;}
+.scrub-play:hover{background:var(--navy3);}
+.scrub-bar input[type=range]{flex:1;}
+.scrub-month{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--navy);width:64px;text-align:center;flex-shrink:0;}
+.mh-bar{display:flex;width:120px;height:9px;border-radius:5px;overflow:hidden;flex-shrink:0;background:var(--bg2);}
+.mh-seg{height:100%;transition:width 0.3s ease;}
+
+/* RADAR */
+.radar-shell{background:var(--navy);border-radius:14px;padding:24px;box-shadow:var(--shadow2);position:relative;overflow:hidden;}
+.radar-stage{position:relative;width:min(460px,92%);aspect-ratio:1/1;margin:8px auto;}
+.r-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(201,145,46,0.22);}
+.r-zone{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;}
+.r-cross{position:absolute;background:rgba(201,145,46,0.14);}
+.r-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg at 50% 50%,rgba(201,145,46,0.38) 0deg,rgba(201,145,46,0.10) 38deg,transparent 70deg);animation:sweep 8s linear infinite;}
+@keyframes sweep{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.r-hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:#E3C078;box-shadow:0 0 12px rgba(201,145,46,0.8);z-index:3;}
+.rblip{position:absolute;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);cursor:pointer;z-index:4;}
+.rblip::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid currentColor;opacity:0;animation:ping 8s linear infinite;animation-delay:inherit;}
+@keyframes ping{0%{transform:scale(0.6);opacity:0.9}9%{transform:scale(2.4);opacity:0}10%,100%{opacity:0}}
+.rblip.prospect{background:transparent !important;border:2px dashed var(--teal);}
+.btip{position:absolute;bottom:140%;left:50%;transform:translateX(-50%);background:#fff;color:var(--navy);font-size:10.5px;font-weight:600;padding:5px 9px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 0.15s;box-shadow:var(--shadow2);z-index:6;}
+.btip small{display:block;font-weight:500;color:var(--text3);}
+.rblip:hover .btip{opacity:1;}
+.r-legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:11px;color:var(--slate3);margin-top:10px;position:relative;z-index:2;}
+.r-legend b{color:#fff;font-weight:600;}
+
+/* INTERACTIVE PLAN */
+.act-check{display:flex;align-items:center;margin-left:auto;flex-shrink:0;padding-left:10px;}
+.act-check input{width:18px;height:18px;accent-color:var(--teal-dk);cursor:pointer;}
+.action-item.off{opacity:0.45;}
+.proj-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+
+/* TOUR */
+#tour-hl{position:fixed;border:2px solid var(--teal);border-radius:12px;box-shadow:0 0 0 9999px rgba(43,8,12,0.66);z-index:400;pointer-events:none;transition:all 0.35s ease;}
+#tour-card{position:fixed;z-index:401;background:var(--navy);color:#fff;border-radius:12px;padding:16px 18px;max-width:340px;box-shadow:var(--shadow2);border:1px solid rgba(201,145,46,0.4);}
+#tour-card h4{font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:6px;color:#fff;}
+#tour-card p{font-size:12px;line-height:1.6;color:var(--slate3);margin-bottom:12px;}
+.tour-foot{display:flex;align-items:center;gap:8px;}
+.tour-step{font-size:10.5px;color:#E3C078;font-family:'JetBrains Mono',monospace;margin-right:auto;}
+.tour-btn-s{background:var(--teal-dk);color:#fff;border:none;border-radius:6px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.tour-btn-s.ghost{background:transparent;border:1px solid rgba(255,255,255,0.3);color:var(--slate3);}
+.tour-launch{background:transparent;color:#E3C078;border:1px solid rgba(201,145,46,0.45);border-radius:6px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+.tour-launch:hover{background:rgba(201,145,46,0.15);color:#fff;}
+
+/* CONSENT FLOW CANVAS */
+#flow-cv{width:100%;display:block;border-radius:8px;background:var(--navy);}
+
+/* RESPONSIVE */
+@media (max-width:920px){
+  .grid-4{grid-template-columns:repeat(2,1fr);}
+  .grid-2,.grid-2-3,.grid-3,.rpt-grid{grid-template-columns:1fr;}
+  .consent-steps{grid-template-columns:1fr;}
+  .consent-arrow{transform:rotate(90deg);justify-content:center;}
+  #topbar{flex-wrap:wrap;height:auto;padding:8px 16px;gap:8px;}
+  .top-user span{display:none;}
+  .demo-strip{flex-direction:column;align-items:stretch;}
+  .shap-sub{margin-left:0;}
+  .sme-hero{flex-direction:column;}
+  .scrub-bar{flex-wrap:wrap;}
+}
+.divider{height:1px;background:var(--border);margin:16px 0;}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <circle cx="13" cy="13" r="11" fill="none" stroke="#C9912E" stroke-opacity="0.35" stroke-width="1"/>
+        <circle cx="13" cy="13" r="7" fill="none" stroke="#C9912E" stroke-opacity="0.5" stroke-width="1"/>
+        <circle cx="13" cy="13" r="3" fill="none" stroke="#C9912E" stroke-opacity="0.7" stroke-width="1"/>
+        <line x1="13" y1="13" x2="21.5" y2="4.5" stroke="#C9912E" stroke-width="1.4" stroke-linecap="round"/>
+        <circle class="blip" cx="9" cy="10" r="2" fill="#B50029"/>
+      </svg>
+    </div>
+    <span class="logo-name">CreditLens</span>
+    <span class="logo-tag">BOCHK &middot; Prototype</span>
+  </div>
+  <div class="top-nav">
+    <button class="top-btn active" id="btn-bank" onclick="gotoView('bank')"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M12 3l9 5H3z"/><path d="M5 8v9M9 8v9M15 8v9M19 8v9"/><path d="M3 20h18"/></svg> RM Dashboard</button>
+    <button class="top-btn" id="btn-sme" onclick="gotoView('sme')"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M4 9l1-5h14l1 5"/><path d="M5 9v10h14V9"/><path d="M4 9h16"/></svg> SME Portal</button>
+    <button class="top-btn" id="btn-consent" onclick="gotoView('consent')"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg> CDI Consent</button>
+  </div>
+  <div class="top-right">
+    <button class="tour-launch" onclick="startTour()">&#9654; Guided tour</button>
+    <div class="notif-wrap"><span><svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M6 9a6 6 0 1112 0c0 5 2 7 2 7H4s2-2 2-7z"/><path d="M10 20a2 2 0 004 0"/></svg></span><div class="notif-badge">3</div></div>
+    <div class="top-user"><div class="avatar">CW</div><span>Chan, W. &middot; SME Relationship Manager</span></div>
+  </div>
+</div>
+
+<!-- ===== BANK VIEW ===== -->
+<div id="view-bank" class="view active">
+<div class="page-wrap">
+  <h1 class="page-title">SME Portfolio: Risk Intelligence</h1>
+  <p class="page-sub">Real-time alternative credit signals across your 84-borrower book &middot; Last refreshed: Today 09:47</p>
+
+  <div class="grid-4">
+    <div class="metric m-navy"><div class="metric-label">Total SME borrowers</div><div class="metric-val navy" id="m-total">84</div><div class="metric-sub slate">Active in book</div></div>
+    <div class="metric m-red"><div class="metric-label">Early warnings</div><div class="metric-val red" id="m-alert">3</div><div class="metric-sub red">&#8593; from 1 last week</div></div>
+    <div class="metric m-amber"><div class="metric-label">Watch list</div><div class="metric-val amber" id="m-watch">11</div><div class="metric-sub amber">Deteriorating signals</div></div>
+    <div class="metric m-teal"><div class="metric-label">Stable / improving</div><div class="metric-val teal" id="m-stable">70</div><div class="metric-sub teal">No action required</div></div>
+  </div>
+
+  <div class="subnav">
+    <button class="sub-btn active" id="bk-btn-portfolio" onclick="bankTab('portfolio')">Portfolio</button>
+    <button class="sub-btn" id="bk-btn-radar" onclick="bankTab('radar')">Radar</button>
+    <button class="sub-btn" id="bk-btn-alerts" onclick="bankTab('alerts')">Alert Queue <span class="notif-dot">3</span></button>
+    <button class="sub-btn" id="bk-btn-opportunities" onclick="bankTab('opportunities')">Opportunities</button>
+    <button class="sub-btn" id="bk-btn-simulate" onclick="bankTab('simulate')">Live Demo &amp; Simulator</button>
+  </div>
+
+  <div id="bk-portfolio">
+    <div class="card" id="pc-portfolio">
+      <div class="card-title"><div class="card-title-icon" style="background:var(--navy-wash)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6"/></svg></div>SME borrower portfolio: alternative credit health</div>
+      <div class="scrub-bar">
+        <button class="scrub-play" id="scrub-play" onclick="playMonths()" title="Replay the year">&#9654;</button>
+        <span style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0.04em;text-transform:uppercase;flex-shrink:0">Monitoring timeline</span>
+        <input type="range" min="0" max="11" value="11" step="1" id="scrub" oninput="setMonth(parseInt(this.value))">
+        <span class="scrub-month" id="scrub-month">Jun 26</span>
+        <div class="mh-bar" id="mh-bar" title="Sample book health this month"></div>
+      </div>
+      <div class="filter-bar">
+        <label>Filter</label>
+        <input type="text" class="filter-sel" id="f-search" placeholder="Search name" style="width:130px" oninput="renderPortfolio()">
+        <select class="filter-sel" id="f-sector" onchange="renderPortfolio()"></select>
+        <select class="filter-sel" id="f-size" onchange="renderPortfolio()">
+          <option value="all">All loan sizes</option>
+          <option value="s">Under HK$2M</option>
+          <option value="m">HK$2M to 5M</option>
+          <option value="l">Over HK$5M</option>
+        </select>
+        <select class="filter-sel" id="f-district" onchange="renderPortfolio()"></select>
+        <select class="filter-sel" id="f-status" onchange="renderPortfolio()">
+          <option value="all">All statuses</option>
+          <option value="alert">Alert</option>
+          <option value="watch">Watch</option>
+          <option value="stable">Stable</option>
+        </select>
+        <span class="filter-count" id="f-count"></span>
+      </div>
+      <table class="tbl"><thead><tr><th>Company</th><th>Sector</th><th>Loan (HK$M)</th><th>Alt. Score</th><th>30d Trend</th><th>Score history</th><th>Status</th><th>Signal age</th></tr></thead>
+      <tbody id="ptbl"></tbody></table>
+      <div style="font-size:11px;color:var(--text3);margin-top:10px">Click any borrower to open the per-deal alternative-credit report. Drag the timeline to replay how the book moved month by month. Showing a 9-borrower sample of the 84-borrower book.</div>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title"><div class="card-title-icon" style="background:var(--teal-bg)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M12 3v9h9"/><circle cx="12" cy="12" r="9"/></svg></div>Portfolio health breakdown</div>
+        <div class="chart-wrap"><canvas id="health-chart" role="img" aria-label="Portfolio health: 70 stable, 11 watch, 3 alert"></canvas></div>
+        <div style="display:flex;justify-content:center;gap:20px;margin-top:12px;font-size:12px;">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#2E9E5B;display:inline-block"></span>Stable 83%</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#D9772B;display:inline-block"></span>Watch 13%</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#B50029;display:inline-block"></span>Alert 4%</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="card-title-icon" style="background:var(--red-bg)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M4 4v16h16"/><path d="M8 14l3-3 3 2 4-5"/></svg></div>Why continuous monitoring: 2025 context</div>
+        <div class="metric m-red" style="margin-bottom:10px"><div class="metric-label">2025 Impairment charge</div><div class="metric-val red">HK$8.25B</div><div class="metric-sub red">+66.8% year on year</div></div>
+        <div class="metric m-amber"><div class="metric-label">Stage 2 allowances</div><div class="metric-val amber">+367%</div><div class="metric-sub amber">Deterioration caught late, after it had built up</div></div>
+        <div class="info-box" style="margin-top:12px"><span style="font-size:16px"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.4 1 2.5h6c0-1.1.3-1.8 1-2.5A6 6 0 0012 3z"/></svg></span><div>CreditLens flags deterioration <strong>60-90 days before</strong> a quarterly review would, keeping loans in healthy Stage 1 instead of the costly watch-list. Most of the 2025 surge was large-corporate and property, not SME; the chart shows the cost of late detection, not a claim CreditLens would have prevented it.</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="justify-content:space-between"><span style="display:flex;align-items:center;gap:8px"><span class="card-title-icon" style="background:var(--teal-bg)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M5 18l7-12 7 12"/><path d="M8 13h8"/></svg></span>Live signal feed</span><span class="feed-live">LIVE</span></div>
+        <div class="feed-list" id="feed-list"></div>
+        <div style="font-size:10.5px;color:var(--text3);margin-top:8px">Consented signals arriving continuously; scores recompute as they land. Simulated stream.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="bk-radar" style="display:none">
+    <div class="radar-shell" id="radar-card">
+      <div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-family:'DM Serif Display',serif;font-size:19px;color:#fff">Portfolio radar: the book on one screen</div>
+          <div style="font-size:12px;color:var(--slate3);margin-top:4px;max-width:520px;line-height:1.6">Distance from centre is the composite score: the red core is the early-warning zone, the copper band is the watch tier, the gold perimeter is healthy. Dashed gold blips are creditworthy prospects not yet borrowing: the closer to the perimeter, the stronger the profile. Click any blip for its report.</div>
+        </div>
+        <div style="font-size:10.5px;color:var(--slate3);text-align:right">Sweep refresh: continuous<br>Signals: FPS &middot; utilities &middot; POS &middot; cargo &middot; registry</div>
+      </div>
+      <div class="radar-stage" id="radar-stage"></div>
+      <div class="r-legend">
+        <span><b style="color:#E89AA6">&#9679;</b> Alert (&lt;45)</span>
+        <span><b style="color:#EE9A48">&#9679;</b> Watch (45-64)</span>
+        <span><b style="color:#5FD08A">&#9679;</b> Stable (65+)</span>
+        <span style="border:1px dashed var(--teal);border-radius:999px;padding:1px 8px">Prospect, no facility</span>
+      </div>
+      <div style="position:relative;z-index:2;font-size:10.5px;color:rgba(255,255,255,0.35);text-align:center;margin-top:8px">Angular position groups borrowers by sector; all positions simulated for the prototype.</div>
+    </div>
+  </div>
+
+  <div id="bk-alerts" style="display:none">
+    <div class="card">
+      <div class="card-title"><div class="card-title-icon" style="background:var(--red-bg)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M6 9a6 6 0 1112 0c0 5 2 7 2 7H4s2-2 2-7z"/><path d="M10 20a2 2 0 004 0"/></svg></div>Early warning alert queue: requires RM action</div>
+      <div class="alert-card alert-red" id="al-1">
+        <div class="alert-company">Golden Harbour Trading Co.</div>
+        <div class="alert-desc">FPS inflows declined <strong>34%</strong> over 60 days vs. the same period last year. Cash-flow stress pattern matches the Stage 1 to Stage 2 migration profile with <strong>87% confidence</strong>.</div>
+        <div class="alert-meta"><span class="pill p-red">Score: 41 &darr; &minus;12pts</span><span class="pill p-slate">Loan: HK$4.2M</span><span class="pill p-slate">Trade &amp; Logistics</span><span class="pill p-teal">60-90d head start</span><span class="pill p-navy">Flagged: 2h ago</span><a class="alert-action" href="javascript:void(0)" onclick="openReport(1)">&rarr; Open report, schedule call</a></div>
+      </div>
+      <div class="alert-card alert-red">
+        <div class="alert-company">Silver Peak F&amp;B Ltd.</div>
+        <div class="alert-desc">CLP and WSD bills paid <strong>18 days late</strong> in 2 consecutive months. eShop GMV fell <strong>&minus;22% month on month</strong>. The combined pattern suggests liquidity stress.</div>
+        <div class="alert-meta"><span class="pill p-red">Score: 38 &darr; &minus;9pts</span><span class="pill p-slate">Loan: HK$2.1M</span><span class="pill p-slate">F&amp;B / Retail</span><span class="pill p-teal">60-90d head start</span><span class="pill p-navy">Flagged: 5h ago</span><a class="alert-action" href="javascript:void(0)" onclick="openReport(2)">&rarr; Open report, request accounts</a></div>
+      </div>
+      <div class="alert-card alert-amber">
+        <div class="alert-company">Pacific Rim Imports: watch alert</div>
+        <div class="alert-desc">Top-customer concentration reached <strong>71%</strong> of FPS inflows (was 48% six months ago). Single-customer dependency is above the 50% threshold.</div>
+        <div class="alert-meta"><span class="pill p-amber">Score: 55 &darr; &minus;5pts</span><span class="pill p-slate">Loan: HK$6.8M</span><span class="pill p-slate">Import / Wholesale</span><span class="pill p-navy">Flagged: 1d ago</span><a class="alert-action" href="javascript:void(0)" onclick="openReport(3)">&rarr; Open report, review covenants</a></div>
+      </div>
+      <div class="info-box"><span style="font-size:16px"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span><div>Alerts come from a dedicated early-warning classifier (gradient-boosted, SHAP-explained) trained on the patterns that precede the watch-list. Every alert carries a plain-English reason and a next step, and expands into the full per-deal report for the credit memo. Never a black box for the RM, the owner, or a regulator.</div></div>
+    </div>
+  </div>
+
+  <div id="bk-opportunities" style="display:none">
+    <div class="card">
+      <div class="card-title"><div class="card-title-icon" style="background:var(--teal-bg)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M6 4v7a6 6 0 0012 0V4"/><path d="M6 8h4M14 8h4"/></svg></div>Creditworthy SMEs not yet borrowing from BOCHK</div>
+      <p style="font-size:12px;color:var(--text3);margin-bottom:16px;line-height:1.65">These businesses have strong alternative-data profiles but no current BOCHK credit facility: the invisible-but-creditworthy wedge, ready for outreach. Estimated pipeline based on CDI signals in your coverage area.</p>
+      <div id="opp-list"></div>
+      <div class="divider"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:11px;color:var(--text3)">Showing top 5 of <strong>38</strong> unserved creditworthy SMEs &middot; Alt. score &ge; 65</span>
+        <button class="btn-teal" onclick="toast('Pipeline export queued (demo)')">Export full pipeline &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="bk-simulate" style="display:none">
+    <div class="demo-strip" id="demo-strip-card">
+      <div style="position:relative;z-index:2;flex:1">
+        <div class="demo-title">Live demo: the 60-day inflow drop</div>
+        <div class="demo-desc">Replay Golden Harbour&rsquo;s last 60 days of consented FPS signals, compressed to seconds. Watch the score deteriorate day by day until the early-warning alert fires, months before any financial statement would show it.</div>
+        <div class="demo-progress"><div class="demo-progress-fill" id="demo-fill"></div></div>
+        <div class="demo-day" id="demo-day">Day 0 of 60</div>
+        <div class="demo-fired" id="demo-fired"></div>
+      </div>
+      <div style="position:relative;z-index:2;display:flex;flex-direction:column;gap:9px">
+        <button class="btn-demo" id="demo-run" onclick="runDemo()">&#9654; Run 60-day demo</button>
+        <button class="btn-ghost" onclick="resetDemo()">&#8634; Reset</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><div class="card-title-icon" style="background:var(--navy-wash)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></div>Signal simulator: Golden Harbour Trading Co.</div>
+        <p style="font-size:12px;color:var(--text3);margin-bottom:18px;line-height:1.6">Drag the sliders to see how live data signals move the composite score and alert status, or press Run above for the scripted demo.</p>
+        <div class="sim-control">
+          <div class="sim-label-row"><span class="sim-label">FPS inflow change (60-day)</span><span class="sim-value" id="v-fps">&minus;34%</span></div>
+          <input type="range" min="-60" max="30" value="-34" step="1" id="sl-fps" oninput="updateSim()">
+        </div>
+        <div class="sim-control">
+          <div class="sim-label-row"><span class="sim-label">Utility payment lateness</span><span class="sim-value" id="v-util">0 days late</span></div>
+          <input type="range" min="0" max="30" value="0" step="1" id="sl-util" oninput="updateSim()">
+        </div>
+        <div class="sim-control">
+          <div class="sim-label-row"><span class="sim-label">eShop GMV (month on month)</span><span class="sim-value" id="v-gmv">&minus;8%</span></div>
+          <input type="range" min="-50" max="30" value="-8" step="1" id="sl-gmv" oninput="updateSim()">
+        </div>
+        <div class="sim-control">
+          <div class="sim-label-row"><span class="sim-label">Top customer concentration</span><span class="sim-value" id="v-conc">68%</span></div>
+          <input type="range" min="10" max="90" value="68" step="1" id="sl-conc" oninput="updateSim()">
+        </div>
+        <div class="sim-control">
+          <div class="sim-label-row"><span class="sim-label">Trade / cargo shipment frequency</span><span class="sim-value" id="v-cargo">&minus;5%</span></div>
+          <input type="range" min="-40" max="40" value="-5" step="1" id="sl-cargo" oninput="updateSim()">
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="card-title-icon" style="background:var(--navy-wash)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M4 4v16h16"/><path d="M8 14l3-3 3 2 4-5"/></svg></div>Live score output</div>
+        <div style="text-align:center;margin:10px 0 22px">
+          <div id="sim-score" style="font-family:'DM Serif Display',serif;font-size:72px;line-height:1;color:var(--red)">41</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Composite alt. credit score / 100</div>
+          <div id="sim-status-pill"></div>
+        </div>
+        <div style="font-size:10.5px;font-weight:600;color:var(--text3);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:10px">Signal contribution breakdown (SHAP)</div>
+        <div id="sim-shap"></div>
+        <div id="sim-alert-zone"></div>
+      </div>
+    </div>
+
+    <div class="card timeline-card" id="demo-timeline">
+      <div class="card-title"><div class="card-title-icon" style="background:var(--teal-bg)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></div>The head start this alert just bought (60-90 days)</div>
+      <div class="tl-wrap">
+        <div class="tl-band">60-90 days head start</div>
+        <div class="tl-line"></div>
+        <div class="tl-nodes">
+          <div class="tl-node"><div class="tl-dot" style="background:var(--teal)"></div><div class="tl-day" style="color:var(--teal-dk)">Day -60</div><div class="tl-label"><strong>CreditLens flags</strong><br>the alert you just saw</div></div>
+          <div class="tl-node"><div class="tl-dot" style="background:var(--navy)"></div><div class="tl-day" style="color:var(--navy)">Day 0</div><div class="tl-label">First missed payment</div></div>
+          <div class="tl-node"><div class="tl-dot" style="background:var(--amber)"></div><div class="tl-day" style="color:var(--amber-text)">Day +30</div><div class="tl-label">Stage 2 trigger<br>(watch-list)</div></div>
+          <div class="tl-node"><div class="tl-dot" style="background:var(--red)"></div><div class="tl-day" style="color:var(--red-text)">Day +90</div><div class="tl-label">Stage 3<br>(impaired)</div></div>
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:var(--text2);margin-top:16px;line-height:1.6">That window is the whole financial case: a phone call while there is still time to act keeps the loan in healthy Stage 1 instead of the expensive watch-list.</div>
+    </div>
+  </div>
+
+</div></div>
+<!-- ===== SME VIEW ===== -->
+<div id="view-sme" class="view">
+<div class="page-wrap">
+  <div class="sme-hero" id="sme-hero-card">
+    <div style="position:relative;z-index:2">
+      <h2 style="font-family:'DM Serif Display',serif;font-size:22px;color:#fff" id="ps-hero-name">Lucky Star Trading Ltd.: Credit Health Portal</h2>
+      <p style="font-size:12px;color:var(--slate3);margin-top:4px" id="ps-hero-sub">Business Registration No. 33571245-000 &middot; Trading &middot; Kwun Tong &middot; Member since 2017</p>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap" id="ps-hero-chips"></div>
+    </div>
+    <div style="position:relative;z-index:2;text-align:right">
+      <div style="font-size:10.5px;color:var(--slate3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px">Demo persona</div>
+      <select class="persona-sel" id="persona-sel" onchange="setPersona(this.value)">
+        <option value="lucky">Lucky Star Trading (healthy, improving)</option>
+        <option value="gh">Golden Harbour Trading (early-warning case)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="subnav">
+    <button class="sub-btn active" id="sm-btn-overview" onclick="smeTab('overview')">Score Overview</button>
+    <button class="sub-btn" id="sm-btn-breakdown" onclick="smeTab('breakdown')">Score Breakdown</button>
+    <button class="sub-btn" id="sm-btn-actions" onclick="smeTab('actions')">Improvement Actions</button>
+    <button class="sub-btn" id="sm-btn-apply" onclick="smeTab('apply')">Apply for a Loan</button>
+  </div>
+
+  <div id="sm-overview">
+    <div class="grid-2-3" style="align-items:start;margin-bottom:18px">
+      <div class="card" style="text-align:center">
+        <div class="card-title" style="justify-content:center">Credit health score</div>
+        <div style="position:relative;width:170px;height:170px;margin:0 auto 16px">
+          <canvas id="sme-ring" width="170" height="170" role="img" aria-label="Credit health score ring"></canvas>
+          <div class="gauge-center"><div style="font-family:'DM Serif Display',serif;font-size:36px" id="ring-num">72</div><div style="font-size:11px;color:var(--text3)">/ 100 <span id="ring-delta" style="font-weight:700"></span></div></div>
+        </div>
+        <span id="sme-pill"></span>
+        <p style="font-size:11px;color:var(--text3);line-height:1.6;margin-top:10px" id="sme-pill-sub"></p>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="card-title-icon" style="background:var(--teal-bg)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg></div>12-month score trend</div>
+        <div class="chart-wrap" style="height:160px;margin-bottom:14px"><canvas id="trend-chart" role="img" aria-label="12-month credit score trend"></canvas></div>
+        <div class="card-title" style="margin-bottom:10px"><div class="card-title-icon" style="background:var(--navy-wash)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M5 5h14a2 2 0 012 2v8a2 2 0 01-2 2H9l-4 4v-4a2 2 0 01-2-2V7a2 2 0 012-2z"/></svg></div>What is driving your score this month</div>
+        <div style="background:var(--bg);border-radius:8px;padding:14px;font-size:13px;line-height:1.7;color:var(--text2)" id="sme-narr"></div>
+      </div>
+    </div>
+    <div class="grid-4" id="sme-metrics"></div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-icon" style="background:var(--teal-bg)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3 3 0 010 5.8"/><path d="M21 20c0-2.6-1.6-4.8-4-5.6"/></svg></div>Peer comparison, anonymised</div>
+      <div id="sme-peer"></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:8px">Benchmarked against similar firms by sector, size and season, so a seasonal trade is not penalised for being seasonal.</div>
+    </div>
+  </div>
+
+  <div id="sm-breakdown" style="display:none">
+    <div class="card">
+      <div class="card-title"><div class="card-title-icon" style="background:var(--navy-wash)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/></svg></div>Score breakdown: what each category contributes</div>
+      <p style="font-size:12px;color:var(--text3);margin-bottom:16px;line-height:1.65">Four category scores summarise roughly 50 underlying signals from consented CDI data. Gold bars protect your score; copper and red bars drag it down. Every movement comes with its reason in plain language, never a black box.</p>
+      <div id="sme-shap-bars"></div>
+      <div class="divider"></div>
+      <div class="grid-2">
+        <div>
+          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px">Helping your score <svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;color:#9A7220"><path d="M5 12l4 4L19 6"/></svg></div>
+          <div id="sme-helping"></div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px">Holding your score back <svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;color:#974C16"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg></div>
+          <div id="sme-hurting"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sm-actions" style="display:none">
+    <div class="card" id="plan-card">
+      <div class="card-title"><div class="card-title-icon" style="background:var(--teal-bg)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/></svg></div>Your personalised improvement plan</div>
+      <div id="sme-actions"></div>
+      <div style="background:var(--teal-bg);border:1px solid rgba(201,145,46,0.3);border-radius:10px;padding:16px;margin-top:6px" id="sme-projected"></div>
+    </div>
+  </div>
+
+  <div id="sm-apply" style="display:none">
+    <div class="card">
+      <div class="card-title"><div class="card-title-icon" style="background:var(--teal-bg)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 16h6"/></svg></div>Pre-filled BOCHK SME loan application</div>
+      <p style="font-size:12px;color:var(--text3);margin-bottom:16px;line-height:1.65">Fields marked <svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;color:#9A7220"><path d="M5 12l4 4L19 6"/></svg> are pre-populated from your consented CDI data. No document-gathering burden, no statements to chase.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">
+        <div>
+          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px">Business info <svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;color:#9A7220"><path d="M5 12l4 4L19 6"/></svg> Auto-filled</div>
+          <div style="display:grid;gap:8px">
+            <div><label style="font-size:11px;color:var(--text3);font-weight:600;display:block;margin-bottom:4px">Business name</label><input type="text" id="ap-name" value="" readonly style="width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:7px;font-size:13px;background:var(--teal-bg);font-family:'DM Sans',sans-serif"></div>
+            <div><label style="font-size:11px;color:var(--text3);font-weight:600;display:block;margin-bottom:4px">BR number</label><input type="text" id="ap-br" value="" readonly style="width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:7px;font-size:13px;background:var(--teal-bg);font-family:'DM Sans',sans-serif"></div>
+            <div><label style="font-size:11px;color:var(--text3);font-weight:600;display:block;margin-bottom:4px">Industry sector</label><input type="text" id="ap-sector" value="" readonly style="width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:7px;font-size:13px;background:var(--teal-bg);font-family:'DM Sans',sans-serif"></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:12px">Financial signals <svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;color:#9A7220"><path d="M5 12l4 4L19 6"/></svg> From CDI</div>
+          <div style="display:grid;gap:8px">
+            <div><label style="font-size:11px;color:var(--text3);font-weight:600;display:block;margin-bottom:4px">Avg. monthly FPS inflow (12m)</label><input type="text" id="ap-inflow" value="" readonly style="width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:7px;font-size:13px;background:var(--teal-bg);font-family:'DM Sans',sans-serif"></div>
+            <div><label style="font-size:11px;color:var(--text3);font-weight:600;display:block;margin-bottom:4px">Utility payment record</label><input type="text" id="ap-util" value="" readonly style="width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:7px;font-size:13px;background:var(--teal-bg);font-family:'DM Sans',sans-serif"></div>
+            <div><label style="font-size:11px;color:var(--text3);font-weight:600;display:block;margin-bottom:4px">Alt. credit score</label><input type="text" id="ap-score" value="" readonly style="width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:7px;font-size:13px;font-family:'DM Sans',sans-serif"></div>
+          </div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+        <div><label style="font-size:11px;color:var(--text3);font-weight:600;display:block;margin-bottom:4px">Loan amount requested</label><input type="text" placeholder="e.g. HK$1,500,000" style="width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:7px;font-size:13px;font-family:'DM Sans',sans-serif"></div>
+        <div><label style="font-size:11px;color:var(--text3);font-weight:600;display:block;margin-bottom:4px">Loan purpose</label><select style="width:100%;padding:9px 12px;border:1px solid var(--border2);border-radius:7px;font-size:13px;font-family:'DM Sans',sans-serif"><option>Working capital</option><option>Equipment purchase</option><option>Trade finance</option><option>Business expansion</option></select></div>
+      </div>
+      <div id="ap-info" style="margin-bottom:16px"></div>
+      <div style="display:flex;gap:12px"><button class="btn-teal" style="flex:1" onclick="toast('Application submitted with CDI data package (demo)')">Submit with CDI data package &rarr;</button><button class="btn-primary" onclick="toast('Draft saved (demo)')">Save draft</button></div>
+    </div>
+  </div>
+
+</div></div>
+
+<!-- ===== CONSENT VIEW ===== -->
+<div id="view-consent" class="view">
+<div class="page-wrap">
+  <h1 class="page-title">HKMA CDI Data Consent</h1>
+  <p class="page-sub">Manage which data sources CreditLens can read &middot; Consent is specific, viewable, revocable, governed by Hong Kong privacy law (PDPO)</p>
+
+  <div class="consent-steps">
+    <div class="consent-step"><div class="consent-step-num">1</div><div class="consent-step-title">Consent once</div><div class="consent-step-desc">One onboarding consent through the CDI framework: specific, viewable, revocable at any time below.</div></div>
+    <div class="consent-arrow">&rarr;</div>
+    <div class="consent-step"><div class="consent-step-num">2</div><div class="consent-step-title">Signals flow</div><div class="consent-step-desc">Data flows automatically from each authoritative provider, never re-keyed from your own records.</div></div>
+    <div class="consent-arrow">&rarr;</div>
+    <div class="consent-step"><div class="consent-step-num">3</div><div class="consent-step-title">No raw data stored</div><div class="consent-step-desc">The bank keeps only finished risk signals. Raw transactions never enter the bank&rsquo;s store.</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="card">
+        <div class="card-title"><div class="card-title-icon" style="background:var(--teal-bg)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg></div>Your data consent settings</div>
+        <div class="info-box" style="margin-bottom:16px"><span style="font-size:16px">&#8505;</span><div>Each source can be individually enabled or revoked at any time. Scores computed on fewer connected signals carry a confidence indicator; the system degrades gracefully instead of refusing to score.</div></div>
+        <div id="consent-list"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:18px" id="flow-card">
+        <div class="card-title"><div class="card-title-icon" style="background:var(--teal-bg)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/></svg></div>How signals flow, live</div>
+        <canvas id="flow-cv" width="540" height="200"></canvas>
+        <div style="font-size:10.5px;color:var(--text3);margin-top:8px">Raw records (bronze dots) stop at the boundary; only derived risk signals (gold chips) cross into the BOCHK store. Revoke a source on the left and its lane stops flowing.</div>
+      </div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-title"><div class="card-title-icon" style="background:var(--navy-wash)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M5 18l7-12 7 12"/><path d="M8 13h8"/></svg></div>Data ingestion live status</div>
+        <div id="ingest-status"></div>
+      </div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-title"><div class="card-title-icon" style="background:var(--teal-bg)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div>What the bank stores vs. never stores</div>
+        <div class="grid-2" style="gap:12px">
+          <div>
+            <div class="store-row"><span class="store-ico" style="color:var(--good-text)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M5 12l4 4L19 6"/></svg></span><span>Derived risk signals (about 50 plain, comparable indicators)</span></div>
+            <div class="store-row"><span class="store-ico" style="color:var(--good-text)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M5 12l4 4L19 6"/></svg></span><span>Category scores and score history</span></div>
+            <div class="store-row"><span class="store-ico" style="color:var(--good-text)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M5 12l4 4L19 6"/></svg></span><span>Alert flags with plain-English reasons</span></div>
+          </div>
+          <div>
+            <div class="store-row"><span class="store-ico" style="color:var(--red)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>Raw transaction records</span></div>
+            <div class="store-row"><span class="store-ico" style="color:var(--red)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>Individual invoices or customer identities</span></div>
+            <div class="store-row"><span class="store-ico" style="color:var(--red)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>Personal account data beyond the business</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="card-title-icon" style="background:var(--navy-wash)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg></div>HKMA CDI framework</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.8">
+          <div><strong style="color:var(--navy)">Launched:</strong> October 2022</div>
+          <div><strong style="color:var(--navy)">Legal basis:</strong> Personal Data (Privacy) Ordinance (PDPO)</div>
+          <div><strong style="color:var(--navy)">Consent model:</strong> Specific, viewable, revocable, purpose-limited</div>
+          <div><strong style="color:var(--navy)">IMF, 2025:</strong> expanded CDI use could ease information asymmetry for small viable firms</div>
+          <div><strong style="color:var(--navy)">BOCHK status:</strong> first cargo-data credit cases completed (2025 Annual Report)</div>
+        </div>
+        <div style="margin-top:14px;padding:12px;background:var(--teal-bg);border-radius:8px;border:1px solid rgba(201,145,46,0.3);font-size:12px;color:var(--teal-dk);font-weight:600;text-align:center">BOCHK: Best SME&rsquo;s Partner Award, 18 consecutive years</div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<!-- ===== REPORT MODAL ===== -->
+<div id="rpt-overlay" onclick="if(event.target===this)closeReport()">
+  <div class="rpt">
+    <div class="rpt-head">
+      <div>
+        <div style="font-family:'DM Serif Display',serif;font-size:19px;color:var(--navy)" id="rpt-name"></div>
+        <div style="display:flex;gap:8px;margin-top:7px;flex-wrap:wrap" id="rpt-tags"></div>
+      </div>
+      <button class="rpt-close" onclick="closeReport()" aria-label="Close report"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="rpt-body">
+      <div class="rpt-grid">
+        <div>
+          <div class="rpt-spark-cap" style="margin-top:0">Cash inflows, 12 months (HK$k / month)</div>
+          <canvas id="rpt-spark1" width="320" height="76"></canvas>
+          <div class="rpt-spark-cap">Payment behaviour, on-time %</div>
+          <canvas id="rpt-spark2" width="320" height="76"></canvas>
+          <div class="rpt-spark-cap">Key signals in plain English</div>
+          <div id="rpt-signals" style="font-size:12px;color:var(--text2);line-height:1.7"></div>
+        </div>
+        <div>
+          <dl class="rpt-dl" id="rpt-dl"></dl>
+          <div class="rpt-spark-cap">Peer comparison, anonymised</div>
+          <div class="peer-track" style="margin-top:8px"><div class="peer-fill" id="rpt-peer-fill"></div><div class="peer-marker" id="rpt-peer-marker"></div></div>
+          <div class="peer-scale"><span>0th</span><span>50th</span><span>100th percentile</span></div>
+          <div style="font-size:11.5px;color:var(--text2);margin-top:6px" id="rpt-peer-txt"></div>
+        </div>
+      </div>
+    </div>
+    <div class="rpt-foot">
+      <span style="font-size:11px;color:var(--text3)">Assessment package assembled from live signals in seconds, cutting per-deal work from weeks toward days.</span>
+      <button class="btn-teal" onclick="toast('Alternative-credit report attached to credit memo draft (demo)')">Attach to credit memo &rarr;</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<div class="bochk-bar"><span>CreditLens</span> &middot; BOCHK Challenge 2026 &middot; Student Stream &middot; <span>Big Data + Risk Management + Inclusive Finance</span> &middot; All data simulated for prototype purposes</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── COLOURS (deck system) ──
+var C_RED='#B50029', C_RED_T='#8A1F1F', C_TEAL='#2E9E5B', C_TEAL_D='#15703D', C_AMBER='#D9772B', C_AMBER_T='#974C16', C_NAVY='#2B080C', C_TRACK='#EBE1D7';
+// ── SVG ICON LIBRARY (single-stroke, inherits currentColor; replaces decorative emoji) ──
+var ICON={
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  water:'<path d="M12 3s6 6 6 11a6 6 0 01-12 0c0-5 6-11 6-11z"/>',
+  phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/>',
+  ship:'<path d="M4 14l1.5 5h13L20 14z"/><path d="M6 14V8h12v6"/><path d="M12 3v5"/>',
+  cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2l2.5 12h11l2-8H7"/>',
+  building:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
+  receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  link:'<path d="M9 15l6-6"/><path d="M11 7l1-1a4 4 0 016 6l-1 1"/><path d="M13 17l-1 1a4 4 0 01-6-6l1-1"/>',
+  check:'<path d="M5 12l4 4L19 6"/>',
+  warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/>',
+  users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.5a3 3 0 010 5.8"/><path d="M21 20c0-2.6-1.6-4.8-4-5.6"/>',
+  doc:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 16h6"/>',
+  coins:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+  trendUp:'<path d="M3 17l6-6 4 4 8-8"/><path d="M21 7v5h-5"/>',
+  trendDown:'<path d="M3 7l6 6 4-4 8 8"/><path d="M21 17v-5h-5"/>'
+};
+function svgIcon(key,px,color){
+  px=px||15;
+  var st='width:'+px+'px;height:'+px+'px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em'+(color?';color:'+color:'');
+  return'<svg viewBox="0 0 24 24" aria-hidden="true" style="'+st+'">'+(ICON[key]||'')+'</svg>';
+}
+
+// ── PORTFOLIO DATA (simulated; click row for per-deal report) ──
+var PORTFOLIO = [
+  {name:'Lucky Star Trading Ltd.',sector:'Trading',district:'Kwun Tong',loan:1.2,score:72,trend:4,status:'stable',age:'1h ago',cov:'5 of 5',conf:'High',
+   inflow:[255,260,268,262,272,278,285,280,292,300,306,310],
+   sig:['FPS inflows up 15% vs the same period last year, with a steadier weekly pattern.','Electricity paid three days early on average; 36 consecutive on-time utility months.','Business Registration renewal due in 21 days; flagged to the owner in the portal.']},
+  {name:'Golden Harbour Trading',sector:'Trade & Logistics',district:'Sheung Wan',loan:4.2,score:41,trend:-12,status:'alert',age:'2h ago',cov:'5 of 5',conf:'High',
+   inflow:[610,598,575,560,545,530,512,498,470,455,438,420],
+   sig:['FPS inflows down 34% over 60 days vs the same period last year.','Top customer now 68% of inflows, up from 48% six months ago.','Utility and compliance records remain clean; stress is concentrated in cash flow.']},
+  {name:'Silver Peak F&B Ltd.',sector:'F&B / Retail',district:'Mong Kok',loan:2.1,score:38,trend:-9,status:'alert',age:'5h ago',cov:'4 of 5',conf:'Medium',
+   inflow:[340,335,330,320,310,300,280,265,250,235,225,215],
+   pay:[100,100,98,100,97,95,96,92,88,85,80,78],
+   sig:['CLP and WSD bills paid 18 days late in two consecutive months.','eShop GMV fell 22% month on month.','Combined payment-plus-sales pattern matches the liquidity-stress profile.']},
+  {name:'Pacific Rim Imports',sector:'Import / Wholesale',district:'Tsuen Wan',loan:6.8,score:55,trend:-5,status:'watch',age:'1d ago',cov:'5 of 5',conf:'High',
+   inflow:[880,870,885,860,850,840,820,815,800,790,785,780],
+   sig:['Top-customer concentration reached 71% of FPS inflows.','Inflow level steady, but dependency on a single payer is above the 50% threshold.','Cargo frequency unchanged; activity signals do not yet show stress.']},
+  {name:'Kowloon Tech Solutions',sector:'IT Services',district:'Kowloon Bay',loan:1.5,score:78,trend:4,status:'stable',age:'3h ago',cov:'4 of 5',conf:'Medium',
+   inflow:[180,185,182,190,195,200,205,210,215,220,228,235],
+   sig:['Recurring FPS inflows from a diversified client base; concentration 24%.','All utilities and filings on time for 30 consecutive months.']},
+  {name:'HK Precision Mfg.',sector:'Manufacturing',district:'Fo Tan',loan:9.3,score:72,trend:2,status:'stable',age:'6h ago',cov:'5 of 5',conf:'High',
+   inflow:[1050,1060,1045,1070,1080,1075,1090,1100,1110,1105,1120,1130],
+   sig:['Stable, slightly rising inflows across 12 months.','Trade records show two new export partners added this quarter.']},
+  {name:'Harbour City Logistics',sector:'Logistics',district:'Cheung Sha Wan',loan:3.7,score:63,trend:-3,status:'watch',age:'2d ago',cov:'5 of 5',conf:'High',
+   inflow:[520,515,518,510,505,500,495,492,488,485,480,478],
+   sig:['Cargo shipment frequency down 8% quarter on quarter.','Inflows drifting slightly lower; not yet at alert threshold.']},
+  {name:'New World Bakery Ltd.',sector:'F&B',district:'Sham Shui Po',loan:0.8,score:81,trend:7,status:'stable',age:'4h ago',cov:'3 of 5',conf:'Medium',
+   inflow:[95,98,102,105,110,114,118,121,125,130,134,138],
+   sig:['Card and online takings up 18% year on year.','Score computed on 3 of 5 sources; confidence indicator shown until utilities are linked.']},
+  {name:'Eastern Pearl Textile',sector:'Textiles',district:'Tuen Mun',loan:5.1,score:58,trend:-4,status:'watch',age:'1d ago',cov:'5 of 5',conf:'High',
+   inflow:[600,590,585,575,570,560,555,548,540,535,530,525],
+   sig:['Seasonal trough deeper than the peer-adjusted expectation.','Payables behaviour slowing: suppliers paid 6 days later on average.']}
+];
+var OPPS = [
+  {name:'Sunrise Cargo Partners',sector:'Logistics',district:'Kwai Chung',score:74,sig:'Strong FPS inflows; 3 years of cargo-record activity',cap:'2-5M',cov:'4 of 5',conf:'Medium',
+   inflow:[420,430,442,455,460,470,482,495,505,512,520,535],
+   sigs:['Strong, rising FPS inflows over 12 months.','Three years of consistent trade and cargo records.']},
+  {name:'Green Field Organic Ltd.',sector:'F&B / eCommerce',district:'Yuen Long',score:71,sig:'eShop GMV +18% YoY; all utilities on time',cap:'0.5-2M',cov:'4 of 5',conf:'Medium',
+   inflow:[120,125,130,128,135,140,146,150,155,160,168,175],
+   sigs:['Online GMV up 18% year on year.','Perfect utility payment record across 24 months.']},
+  {name:'Alpha Precision Tools',sector:'Manufacturing',district:'Tai Po',score:68,sig:'Consistent BR renewal; expanding trade network',cap:'3-8M',cov:'5 of 5',conf:'High',
+   inflow:[640,650,645,660,672,680,690,688,700,712,720,735],
+   sigs:['Compliance record clean since registration.','Two new trade partners added in the last two quarters.']},
+  {name:'Metro Print & Design',sector:'Creative Services',district:'San Po Kong',score:67,sig:'Stable FPS 24 months; no licensing gaps',cap:'0.3-1M',cov:'3 of 5',conf:'Medium',
+   inflow:[88,90,92,91,94,95,96,98,99,101,103,105],
+   sigs:['Two years of stable FPS inflows.','Score on 3 of 5 sources; confidence indicator applies.']},
+  {name:'Pearl River Electronics',sector:'Electronics',district:'Kwun Tong',score:65,sig:'High export frequency; concentration 28%',cap:'5-12M',cov:'5 of 5',conf:'High',
+   inflow:[900,910,905,925,940,950,960,955,972,985,995,1010],
+   sigs:['High and rising export shipment frequency.','Healthy customer diversification at 28% top-customer share.']}
+];
+var CONSENT_SRCS = [
+  {icon:'bolt',name:'HK Electric / CLP',desc:'Utility payment history and consumption patterns',on:true},
+  {icon:'water',name:'Water Supplies Department',desc:'Water utility payment regularity',on:true},
+  {icon:'phone',name:'FPS (Faster Payment System)',desc:'Real-time inbound and outbound payment flows',on:true},
+  {icon:'ship',name:'Trade and cargo records (Tradelink, CargoX)',desc:'Cargo volume, trade partners, customs compliance',on:true},
+  {icon:'cart',name:'eShop / Merchant POS',desc:'Sales GMV, order volume, refund rates',on:false},
+  {icon:'building',name:'Business Registration (CR)',desc:'BR currency, history, licensing status',on:true},
+  {icon:'receipt',name:'Inland Revenue Department',desc:'Tax filing compliance and status',on:false}
+];
+var INGEST_STATUS = [
+  {label:'FPS transaction records',time:'Live; updated 2 min ago',live:true},
+  {label:'HK Electric utility data',time:'Last sync: yesterday 18:30',live:false},
+  {label:'CLP utility data',time:'Last sync: yesterday 18:31',live:false},
+  {label:'Trade and cargo data',time:'Last sync: 4h ago',live:false},
+  {label:'Business Registration',time:'Last sync: 3 days ago',live:false}
+];
+
+// ── HELPERS ──
+function sCol(s){return s<50?C_RED:s<65?C_AMBER_T:C_TEAL_D;}
+function gradeOf(s){return s>=80?'A':s>=72?'A-':s>=65?'B+':s>=55?'B':s>=45?'C+':'C';}
+function riskOf(st){return st==='alert'?'High':st==='watch'?'Moderate':'Low';}
+function riskPill(st){return st==='alert'?'<span class="pill p-red">High</span>':st==='watch'?'<span class="pill p-amber">Moderate</span>':'<span class="pill p-teal">Low</span>';}
+function sPill(s){
+  if(s==='alert')return'<span class="pill p-red">&#9679; Alert</span>';
+  if(s==='watch')return'<span class="pill p-amber">&#9679; Watch</span>';
+  return'<span class="pill p-teal">&#9679; Stable</span>';
+}
+function tHtml(t){
+  var c=t>0?C_TEAL_D:C_RED;
+  return'<span style="color:'+c+';font-weight:600;font-size:12px">'+(t>0?'\u25B2 +':'\u25BC ')+t+'</span>';
+}
+function toast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.style.display='block';
+  clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none';},2200);
+}
+
+// ── PORTFOLIO FILTERS + RENDER (deck p.13: filter by sector, size, location) ──
+function buildFilterOptions(){
+  var secs=[],dists=[];
+  PORTFOLIO.forEach(function(r){
+    if(secs.indexOf(r.sector)<0)secs.push(r.sector);
+    if(dists.indexOf(r.district)<0)dists.push(r.district);
+  });
+  document.getElementById('f-sector').innerHTML='<option value="all">All sectors</option>'+secs.map(function(s){return'<option value="'+s+'">'+s+'</option>';}).join('');
+  document.getElementById('f-district').innerHTML='<option value="all">All districts</option>'+dists.map(function(d){return'<option value="'+d+'">'+d+'</option>';}).join('');
+}
+// ── 12-MONTH SCORE HISTORY (Jul 2025 to Jun 2026; last delta matches each stated 30d trend) ──
+var MONTHS=['Jul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26','May 26','Jun 26'];
+var HIST=[
+  [60,61,62,63,63,64,65,66,66,67,68,72],
+  [63,62,62,61,60,59,58,57,56,55,53,41],
+  [52,53,53,52,51,50,49,48,48,47,47,38],
+  [63,63,62,62,61,61,60,60,59,59,60,55],
+  [70,71,71,72,72,73,73,74,74,74,74,78],
+  [69,69,70,70,70,71,71,71,70,70,70,72],
+  [70,70,69,69,68,68,67,67,66,66,66,63],
+  [70,71,71,72,72,73,73,74,74,74,74,81],
+  [66,66,65,65,64,64,63,63,62,62,62,58]
+];
+var curMonth=11;
+function statusAt(score){return score<45?'alert':score<65?'watch':'stable';}
+function drawMini(cv,data,color){
+  var ctx=cv.getContext('2d');
+  var W=cv.width,H=cv.height,pad=3;
+  ctx.clearRect(0,0,W,H);
+  if(data.length<2){ctx.beginPath();ctx.arc(pad,H/2,2,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();return;}
+  var mn=30,mx=85;
+  function X(i){return pad+i*(W-2*pad)/(11);}
+  function Y(v){return H-pad-(v-mn)*(H-2*pad)/(mx-mn);}
+  ctx.beginPath();
+  data.forEach(function(v,i){i===0?ctx.moveTo(X(i),Y(v)):ctx.lineTo(X(i),Y(v));});
+  ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.lineJoin='round';ctx.stroke();
+  ctx.beginPath();ctx.arc(X(data.length-1),Y(data[data.length-1]),2.4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+}
+function renderPortfolio(){
+  var fq=(document.getElementById('f-search').value||'').toLowerCase();
+  var fs=document.getElementById('f-sector').value;
+  var fz=document.getElementById('f-size').value;
+  var fd=document.getElementById('f-district').value;
+  var ft=document.getElementById('f-status').value;
+  var m=curMonth;
+  var rows=[],drawQ=[];
+  var cnt={alert:0,watch:0,stable:0};
+  PORTFOLIO.forEach(function(r,i){
+    var sc=HIST[i][m];
+    var st=statusAt(sc);
+    cnt[st]++;
+    if(fq&&r.name.toLowerCase().indexOf(fq)<0)return;
+    if(fs!=='all'&&r.sector!==fs)return;
+    if(fd!=='all'&&r.district!==fd)return;
+    if(ft!=='all'&&st!==ft)return;
+    if(fz==='s'&&!(r.loan<2))return;
+    if(fz==='m'&&!(r.loan>=2&&r.loan<=5))return;
+    if(fz==='l'&&!(r.loan>5))return;
+    var tr=m>0?sc-HIST[i][m-1]:0;
+    var trCell=tr===0?'<span style="color:var(--text3);font-size:12px">&#9644; 0</span>':tHtml(tr);
+    drawQ.push(i);
+    rows.push('<tr onclick="openReport('+i+')"><td style="font-weight:600">'+r.name+'<div style="font-size:10.5px;color:var(--text3);font-weight:500">'+r.district+'</div></td><td><span class="pill p-slate">'+r.sector+'</span></td><td style="font-family:\'JetBrains Mono\',monospace">HK$'+r.loan+'M</td><td style="font-family:\'DM Serif Display\',serif;font-size:20px;color:'+sCol(sc)+'">'+sc+'</td><td>'+trCell+'</td><td><canvas class="rspark" id="rs-'+i+'" width="84" height="26"></canvas></td><td>'+sPill(st)+'</td><td style="color:var(--text3);font-size:12px">'+(m===11?r.age:MONTHS[m])+'</td></tr>');
+  });
+  document.getElementById('ptbl').innerHTML=rows.length?rows.join(''):'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:22px">No borrowers match the current filters.</td></tr>';
+  document.getElementById('f-count').textContent=rows.length+' of '+PORTFOLIO.length+' shown';
+  drawQ.forEach(function(i){
+    var cv=document.getElementById('rs-'+i);
+    if(cv)drawMini(cv,HIST[i].slice(0,m+1),sCol(HIST[i][m]));
+  });
+  document.getElementById('scrub-month').textContent=MONTHS[m];
+  document.getElementById('mh-bar').innerHTML=
+    '<div class="mh-seg" style="background:#2E9E5B;width:'+(cnt.stable/9*100)+'%"></div>'+
+    '<div class="mh-seg" style="background:#D9772B;width:'+(cnt.watch/9*100)+'%"></div>'+
+    '<div class="mh-seg" style="background:#B50029;width:'+(cnt.alert/9*100)+'%"></div>';
+}
+function setMonth(m){
+  curMonth=m;
+  document.getElementById('scrub').value=m;
+  renderPortfolio();
+}
+var scrubTimer=null;
+function playMonths(){
+  if(scrubTimer){clearInterval(scrubTimer);scrubTimer=null;document.getElementById('scrub-play').innerHTML='&#9654;';return;}
+  document.getElementById('scrub-play').innerHTML='&#10073;&#10073;';
+  setMonth(0);
+  scrubTimer=setInterval(function(){
+    if(curMonth>=11){clearInterval(scrubTimer);scrubTimer=null;document.getElementById('scrub-play').innerHTML='&#9654;';return;}
+    setMonth(curMonth+1);
+  },620);
+}
+
+// ── OPPORTUNITIES (deck p.13: opportunity list, high fit) ──
+document.getElementById('opp-list').innerHTML=OPPS.map(function(o,i){
+  return'<div class="opp-card"><div class="opp-rank">'+(i+1)+'</div><div style="flex:1"><div style="font-size:13px;font-weight:600">'+o.name+' <span class="pill p-slate" style="font-size:10px">'+o.sector+'</span> <span class="pill p-teal" style="font-size:10px">&#9679; High fit</span></div><div style="font-size:11px;color:var(--text3);margin-top:2px">'+o.sig+'</div><div style="font-size:12px;color:var(--teal-dk);font-weight:600;margin-top:3px">Estimated credit capacity: HK$'+o.cap+'</div></div><div style="text-align:right"><div style="font-family:\'DM Serif Display\',serif;font-size:22px;color:'+C_TEAL_D+'">'+o.score+'</div><div style="font-size:11px;color:var(--text3)">alt. score</div></div><button class="btn-teal" style="padding:7px 14px;font-size:12px" onclick="openReport('+i+',true)">View &rarr;</button></div>';
+}).join('');
+
+// ── CONSENT ──
+var consentState=CONSENT_SRCS.map(function(s){return s.on;});
+function renderConsent(){
+  document.getElementById('consent-list').innerHTML=CONSENT_SRCS.map(function(s,i){
+    return'<div class="consent-src '+(consentState[i]?'on':'')+'" id="csrc-'+i+'"><div class="consent-icon">'+svgIcon(s.icon,18)+'</div><div><div style="font-size:13px;font-weight:600">'+s.name+'</div><div style="font-size:11px;color:var(--text3);margin-top:2px">'+s.desc+'</div></div><button class="toggle '+(consentState[i]?'on':'off')+'" id="ctog-'+i+'" onclick="toggleCon('+i+')">'+(consentState[i]?'<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" style=\"width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.1em\"><path d=\"M5 12l4 4L19 6\"/></svg> Connected':'Connect')+'</button></div>';
+  }).join('');
+}
+function toggleCon(i){
+  consentState[i]=!consentState[i];
+  document.getElementById('csrc-'+i).className='consent-src '+(consentState[i]?'on':'');
+  var b=document.getElementById('ctog-'+i);
+  b.className='toggle '+(consentState[i]?'on':'off');
+  b.innerHTML=consentState[i]?'<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" style=\"width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.1em\"><path d=\"M5 12l4 4L19 6\"/></svg> Connected':'Connect';
+  toast(consentState[i]?'Source connected; signals will flow automatically':'Consent revoked; this source stops flowing immediately');
+}
+renderConsent();
+
+// ── INGEST ──
+document.getElementById('ingest-status').innerHTML=INGEST_STATUS.map(function(r){
+  return'<div class="ingest-row"><div style="display:flex;align-items:center"><div class="ingest-dot '+(r.live?'live-dot':'sync-dot')+'"></div><span style="font-size:13px">'+r.label+'</span></div><span style="font-size:11px;color:var(--text3)">'+r.time+'</span></div>';
+}).join('');
+
+// ── SIGNAL BARS ──
+function renderShap(id,data){
+  document.getElementById(id).innerHTML=data.map(function(d){
+    return'<div class="shap-row"><div class="shap-top"><span class="shap-label">'+d.label+'</span><div class="shap-track"><div class="shap-fill" style="width:'+d.pct+'%;background:'+d.col+'"></div></div><span class="shap-val" style="color:'+d.tc+'">'+d.txt+'</span></div>'+(d.sub?'<div class="shap-sub">'+d.sub+'</div>':'')+'</div>';
+  }).join('');
+}
+// ── PER-DEAL REPORT MODAL (deck p.13: alternative-credit report beside the credit memo) ──
+function drawSpark(canvasId,data,color){
+  var cv=document.getElementById(canvasId);if(!cv)return;
+  var ctx=cv.getContext('2d');
+  var W=cv.width,H=cv.height,pad=8;
+  ctx.clearRect(0,0,W,H);
+  var mn=Math.min.apply(null,data),mx=Math.max.apply(null,data);
+  if(mx===mn)mx=mn+1;
+  function X(i){return pad+i*(W-2*pad)/(data.length-1);}
+  function Y(v){return H-pad-(v-mn)*(H-2*pad)/(mx-mn);}
+  ctx.beginPath();
+  data.forEach(function(v,i){i===0?ctx.moveTo(X(i),Y(v)):ctx.lineTo(X(i),Y(v));});
+  ctx.lineTo(X(data.length-1),H-pad);ctx.lineTo(X(0),H-pad);ctx.closePath();
+  ctx.fillStyle=color+'18';ctx.fill();
+  ctx.beginPath();
+  data.forEach(function(v,i){i===0?ctx.moveTo(X(i),Y(v)):ctx.lineTo(X(i),Y(v));});
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
+  ctx.beginPath();ctx.arc(X(data.length-1),Y(data[data.length-1]),3,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+}
+function openReport(i,isOpp){
+  var r=isOpp?OPPS[i]:PORTFOLIO[i];
+  var status=isOpp?'stable':r.status;
+  var pct=Math.max(2,Math.min(98,r.score-6));
+  document.getElementById('rpt-name').textContent=r.name;
+  document.getElementById('rpt-tags').innerHTML='<span class="pill p-slate">'+r.sector+'</span><span class="pill p-slate">'+r.district+'</span>'+(isOpp?'<span class="pill p-teal">Prospect, no current facility</span>':sPill(status));
+  var rows=[
+    ['Entity',r.name],
+    ['Industry',r.sector],
+    ['District',r.district],
+    [isOpp?'Facility':'Loan outstanding',isOpp?'None yet; est. capacity HK$'+r.cap:'HK$'+r.loan+'M'],
+    ['Alt. credit score','<span style="font-family:\'DM Serif Display\',serif;font-size:21px;color:'+sCol(r.score)+'">'+r.score+'</span> <span class="pill p-navy">Grade '+gradeOf(r.score)+'</span>'],
+    ['Risk level',riskPill(status)],
+    ['Data recency',isOpp?'1d ago':r.age],
+    ['Report date','10 Jun 2026'],
+    ['Signal coverage',r.cov+' sources &middot; Confidence: '+r.conf]
+  ];
+  document.getElementById('rpt-dl').innerHTML=rows.map(function(x){return'<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>';}).join('');
+  var sigs=isOpp?r.sigs:r.sig;
+  document.getElementById('rpt-signals').innerHTML=sigs.map(function(s){return'<div style="display:flex;gap:8px;margin-bottom:5px"><span style="color:'+C_TEAL_D+'">&#9656;</span><span>'+s+'</span></div>';}).join('');
+  document.getElementById('rpt-peer-fill').style.width=pct+'%';
+  document.getElementById('rpt-peer-marker').style.left='calc('+pct+'% - 1px)';
+  document.getElementById('rpt-peer-txt').innerHTML='<strong>'+pct+'th percentile</strong> of similar '+r.sector+' firms, seasonality adjusted.';
+  document.getElementById('rpt-overlay').classList.add('open');
+  var lineCol=status==='alert'?C_RED:status==='watch'?C_AMBER:C_TEAL;
+  drawSpark('rpt-spark1',r.inflow,lineCol);
+  drawSpark('rpt-spark2',r.pay||[100,100,99,100,100,98,100,100,99,100,100,100],C_TEAL_D);
+}
+function closeReport(){document.getElementById('rpt-overlay').classList.remove('open');}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeReport();});
+
+// ── SME PERSONAS (Lucky Star = the deck story; Golden Harbour = the alert case) ──
+var PERSONAS={
+  lucky:{
+    heroName:'Lucky Star Trading Ltd.: Credit Health Portal',
+    heroSub:'Business Registration No. 33571245-000 &middot; Trading &middot; Kwun Tong &middot; Member since 2017',
+    chips:['CDI Connected','FPS Live','Utilities Linked','BR Current'],
+    score:72,delta:'+4',ringColor:'#2E9E5B',
+    pill:'<span class="pill p-teal" style="font-size:12px;padding:5px 16px">&#9679; Healthy, improving</span>',
+    pillSub:'Score rose <strong style="color:'+C_TEAL_D+'">4 points</strong> this month. Nine steady years of operating data are finally visible to the bank.',
+    trend:[60,61,62,63,63,64,65,66,66,67,68,72],trendColor:'#15703D',
+    narr:'Your score rose: inflows up <strong style="color:'+C_TEAL_D+'">15%</strong>, electricity paid <strong style="color:'+C_TEAL_D+'">three days early</strong>. Your top customer is 46% of inflows; bringing that below 40% is your largest remaining gain.',
+    narrBorder:C_TEAL,
+    metrics:[
+      {cls:'m-teal',label:'Cash flow',val:'Strong',vc:'teal',sub:'FPS inflow +15% YoY',sc:'teal'},
+      {cls:'m-teal',label:'Payment behaviour',val:'Strong',vc:'teal',sub:'Bills paid 3 days early on avg.',sc:'teal'},
+      {cls:'m-amber',label:'Business activity',val:'Moderate',vc:'amber',sub:'1 new trade partner this quarter',sc:'amber'},
+      {cls:'m-amber',label:'Compliance',val:'Attention',vc:'amber',sub:'BR renewal due in 21 days',sc:'amber'}
+    ],
+    shap:[
+      {label:'Cash flow',pct:78,col:'#2E9E5B',tc:'#15703D',txt:'78 Strong',sub:'inflow consistency &middot; sales trend &middot; customer concentration'},
+      {label:'Payment behaviour',pct:82,col:'#2E9E5B',tc:'#15703D',txt:'82 Strong',sub:'utility bills &middot; payables behaviour'},
+      {label:'Business activity',pct:60,col:'#D9772B',tc:'#974C16',txt:'60 Moderate',sub:'online sales &middot; cargo frequency &middot; new trade partners'},
+      {label:'Compliance',pct:45,col:'#D9772B',tc:'#974C16',txt:'45 Attention',sub:'registration &middot; licences &middot; tax status'}
+    ],
+    peerPct:71,peerTxt:'<strong>71st percentile</strong> of 1,240 similar Trading SMEs in Kowloon East.',
+    helping:[
+      {t:'Inflow growth',d:'FPS inflows are up 15% vs the same period last year, with a steadier weekly pattern.'},
+      {t:'Utility payment record',d:'Electricity paid three days early on average; 36 consecutive on-time months across HK Electric and WSD.'}
+    ],
+    hurting:[
+      {t:'Compliance category at 45',d:'Business Registration renewal is due in 21 days and one licence record needs updating. Renewing on time protects about 5 points.',cls:'warn',ico:'warn'},
+      {t:'Customer concentration creeping up',d:'Your top customer is 46% of inflows. Top-customer share below 40% typically scores 8-12 points higher.',cls:'warn',ico:'users'}
+    ],
+    actions:[
+      {bc:'#D9772B',ico:'doc',ic:'warn',t:'Renew Business Registration early: highest impact',d:'Your BR renewal is due in 21 days and one licence record needs updating. On-time renewal lifts your weakest category.',pts:'+6 to +9 pts estimated',pc:'warn',mid:8},
+      {bc:'#D9772B',ico:'users',ic:'warn',t:'Bring top-customer share below 40%',d:'Top-customer share below 40% typically scores 8-12 points higher. Adding one or two steady clients gets you there.',pts:'+8 to +12 pts estimated',pc:'warn',mid:10},
+      {bc:'#2E9E5B',ico:'bolt',ic:'up',t:'Maintain on-time utility payments',d:'Maintain on-time utility payments to keep your score improving: your strongest category, compounding month after month.',pts:'+3 pts protected',pc:'up',mid:3},
+      {bc:'#2E9E5B',ico:'ship',ic:'up',t:'Add a new trade partner',d:'New trade partners and steadier shipment frequency lift the business activity category.',pts:'+3 to +5 pts estimated',pc:'up',mid:4}
+    ],
+    projGain:8,
+    projFoot:'You already meet the 65+ threshold for standard BOCHK SME loan consideration; these actions strengthen the file further.',
+    apName:'Lucky Star Trading Ltd.',apBr:'33571245-000',apSector:'Trading',apInflow:'HK$310,000',apUtil:'36/36 months on time',
+    apScore:'72 / 100 (Healthy)',apScoreBg:'var(--good-bg)',apScoreCol:C_TEAL_D,
+    apInfo:'<div class="info-box teal"><span style="font-size:16px"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;color:#9A7220"><path d="M5 12l4 4L19 6"/></svg></span><div>Your score of <strong>72</strong> is above the standard threshold of 65. The application is pre-filled from data you have already shared: when the big order comes, the loan can land in days, not months.</div></div>'
+  },
+  gh:{
+    heroName:'Golden Harbour Trading Co.: Credit Health Portal',
+    heroSub:'Business Registration No. 12345678-000 &middot; Trade &amp; Logistics &middot; Sheung Wan &middot; Member since 2019',
+    chips:['CDI Connected','FPS Live','Cargo Records Active','BR Current'],
+    score:41,delta:'-12',ringColor:'#B50029',
+    pill:'<span class="pill p-red" style="font-size:12px;padding:5px 16px"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;color:#8A1F1F"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg> At risk</span>',
+    pillSub:'Score fell <strong style="color:'+C_RED+'">12 points</strong> this month. Cash flow and customer concentration need immediate attention.',
+    trend:[63,62,62,61,60,59,58,57,56,55,53,41],trendColor:'#B50029',
+    narr:'Your score fell because FPS inflows were <strong style="color:'+C_RED+'">34% lower</strong> than the same period last year, and your top customer now accounts for <strong style="color:'+C_RED+'">68% of revenue</strong>. Utility payments and Business Registration remain excellent.',
+    narrBorder:C_RED,
+    metrics:[
+      {cls:'m-red',label:'Cash flow',val:'Weak',vc:'red',sub:'FPS inflow -34% YoY',sc:'red'},
+      {cls:'m-amber',label:'Customer concentration',val:'High risk',vc:'amber',sub:'Top client = 68% of inflows',sc:'amber'},
+      {cls:'m-teal',label:'Payment behaviour',val:'Strong',vc:'teal',sub:'All bills on time',sc:'teal'},
+      {cls:'m-teal',label:'Compliance',val:'Excellent',vc:'teal',sub:'36 months clean',sc:'teal'}
+    ],
+    shap:[
+      {label:'Cash flow',pct:30,col:'#B50029',tc:'#8A1F1F',txt:'30 Weak',sub:'inflow consistency &middot; sales trend &middot; customer concentration'},
+      {label:'Payment behaviour',pct:80,col:'#2E9E5B',tc:'#15703D',txt:'80 Strong',sub:'utility bills &middot; payables behaviour'},
+      {label:'Business activity',pct:58,col:'#D9772B',tc:'#974C16',txt:'58 Moderate',sub:'online sales &middot; cargo frequency &middot; new trade partners'},
+      {label:'Compliance',pct:90,col:'#2E9E5B',tc:'#15703D',txt:'90 Excellent',sub:'registration &middot; licences &middot; tax status'}
+    ],
+    peerPct:32,peerTxt:'<strong>32nd percentile</strong> of 980 similar Trade &amp; Logistics SMEs.',
+    helping:[
+      {t:'Utility payment record',d:'36 consecutive months of on-time HK Electric, CLP and WSD payments.'},
+      {t:'Business compliance',d:'BR renewed on time, no licensing gaps, tax filings current.'}
+    ],
+    hurting:[
+      {t:'Cash-flow decline',d:'FPS inflows are 34% below last year: the single largest negative factor on your score.',cls:'down',ico:'trendDown'},
+      {t:'Customer concentration',d:'One customer is 68% of FPS inflows. Dependency above 50% is a significant risk flag.',cls:'warn',ico:'warn'}
+    ],
+    actions:[
+      {bc:'#D9772B',ico:'users',ic:'warn',t:'Diversify your customer base: highest impact',d:'Your top customer accounts for 68% of revenue. Top-customer share below 40% typically scores 8-12 points higher. Aim for 2-3 new clients over 3 months.',pts:'+8 to +12 pts estimated',pc:'warn',mid:10},
+      {bc:'#D9772B',ico:'coins',ic:'warn',t:'Stabilise FPS inflows: 6-month target',d:'Six consecutive months of stable or growing inflows adds roughly 7-10 points. Invoice earlier and chase overdue receivables.',pts:'+7 to +10 pts estimated',pc:'warn',mid:9},
+      {bc:'#2E9E5B',ico:'ship',ic:'up',t:'Expand trade and cargo activity',d:'New trade partners and a 20%+ rise in shipment frequency would add roughly 4-6 points to business activity.',pts:'+4 to +6 pts estimated',pc:'up',mid:5},
+      {bc:'#2E9E5B',ico:'doc',ic:'up',t:'Maintain your compliance streak',d:'Simply maintaining the current record adds roughly 5 points over the next 6 months.',pts:'+5 pts over 6 months',pc:'up',mid:5}
+    ],
+    projGain:27,
+    projFoot:'A score of 65+ qualifies for standard BOCHK SME loan consideration.',
+    apName:'Golden Harbour Trading Co.',apBr:'12345678-000',apSector:'Trade & Logistics',apInflow:'HK$420,000',apUtil:'36/36 months on time',
+    apScore:'41 / 100 (At Risk)',apScoreBg:'var(--red-bg)',apScoreCol:C_RED_T,
+    apInfo:'<div class="info-box red"><span style="font-size:16px"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.12em;color:#8A1F1F"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/></svg></span><div>Your current score of <strong>41</strong> is below the standard threshold of 65. Consider completing the improvement actions first, or submit now for RM review with the full alternative-data package attached.</div></div>'
+  }
+};
+var smeRing=null,trendChart=null;
+function setPersona(key){
+  var p=PERSONAS[key];
+  document.getElementById('ps-hero-name').innerHTML=p.heroName;
+  document.getElementById('ps-hero-sub').innerHTML=p.heroSub;
+  document.getElementById('ps-hero-chips').innerHTML=p.chips.map(function(c){return'<span class="sme-hero-chip"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#E3C078;vertical-align:1px"></span> '+c+'</span>';}).join('');
+  var rn=document.getElementById('ring-num');
+  animateNum(rn,parseInt(rn.textContent)||0,p.score,650);
+  rn.style.color=p.ringColor===C_RED?C_RED:C_TEAL_D;
+  var rd=document.getElementById('ring-delta');
+  rd.textContent=p.delta;rd.style.color=p.delta.charAt(0)==='+'?C_TEAL_D:C_RED;
+  document.getElementById('sme-pill').innerHTML=p.pill;
+  document.getElementById('sme-pill-sub').innerHTML=p.pillSub;
+  var narr=document.getElementById('sme-narr');
+  narr.innerHTML=p.narr;narr.style.borderLeft='3px solid '+p.narrBorder;
+  document.getElementById('sme-metrics').innerHTML=p.metrics.map(function(m){
+    return'<div class="metric '+m.cls+'"><div class="metric-label">'+m.label+'</div><div class="metric-val '+m.vc+'">'+m.val+'</div><div class="metric-sub '+m.sc+'">'+m.sub+'</div></div>';
+  }).join('');
+  var pp=Math.max(2,Math.min(98,p.peerPct));
+  document.getElementById('sme-peer').innerHTML='<div class="peer-track"><div class="peer-fill" style="width:'+pp+'%"></div><div class="peer-marker" style="left:calc('+pp+'% - 1px)"></div></div><div class="peer-scale"><span>0th</span><span>50th</span><span>100th percentile</span></div><div style="font-size:12px;color:var(--text2);margin-top:8px">'+p.peerTxt+'</div>';
+  renderShap('sme-shap-bars',p.shap);
+  document.getElementById('sme-helping').innerHTML=p.helping.map(function(h){
+    return'<div class="action-item" style="border-left:3px solid '+C_TEAL+'"><div class="action-ico up">'+svgIcon('check',17,C_TEAL_D)+'</div><div><div class="action-title">'+h.t+'</div><div class="action-desc">'+h.d+'</div></div></div>';
+  }).join('');
+  document.getElementById('sme-hurting').innerHTML=p.hurting.map(function(h){
+    return'<div class="action-item" style="border-left:3px solid '+(h.cls==='down'?C_RED:C_AMBER)+'"><div class="action-ico '+h.cls+'">'+svgIcon(h.ico,17,(h.cls==='down'?C_RED:C_AMBER_T))+'</div><div><div class="action-title">'+h.t+'</div><div class="action-desc">'+h.d+'</div></div></div>';
+  }).join('');
+  curPersona=key;
+  document.getElementById('sme-actions').innerHTML=p.actions.map(function(a,i){
+    return'<div class="action-item" id="act-'+i+'" style="border-left:3px solid '+a.bc+'"><div class="action-ico '+a.ic+'">'+svgIcon(a.ico,17,(a.ic==='up'?C_TEAL_D:a.ic==='down'?C_RED:C_AMBER_T))+'</div><div style="flex:1"><div class="action-title">'+a.t+'</div><div class="action-desc">'+a.d+'</div><span class="action-pts '+a.pc+'">'+a.pts+'</span></div><label class="act-check" title="Include in projection"><input type="checkbox" checked id="ack-'+i+'" onchange="planCalc()"></label></div>';
+  }).join('');
+  document.getElementById('sme-projected').innerHTML='<div style="font-size:13px;font-weight:600;color:'+C_TEAL_D+';margin-bottom:6px;display:flex;align-items:center;gap:7px">'+svgIcon('trendUp',15,C_TEAL_D)+' Projected score with the actions you tick</div><div class="proj-row"><div style="font-family:\'DM Serif Display\',serif;font-size:46px;color:var(--navy)" id="proj-num">'+p.score+'</div><canvas id="proj-spark" width="230" height="56"></canvas><div style="font-size:12px;color:var(--text2);flex:1;min-width:160px" id="proj-side"></div></div><div style="font-size:11px;color:var(--text3);margin-top:8px" id="proj-foot"></div>';
+  planCalc(true);
+  document.getElementById('ap-name').value=p.apName;
+  document.getElementById('ap-br').value=p.apBr;
+  document.getElementById('ap-sector').value=p.apSector;
+  document.getElementById('ap-inflow').value=p.apInflow;
+  document.getElementById('ap-util').value=p.apUtil;
+  var aps=document.getElementById('ap-score');
+  aps.value=p.apScore;aps.style.background=p.apScoreBg;aps.style.color=p.apScoreCol;
+  document.getElementById('ap-info').innerHTML=p.apInfo;
+  if(smeRing){
+    smeRing.data.datasets[0].data=[p.score,100-p.score];
+    smeRing.data.datasets[0].backgroundColor=[p.ringColor,'#EBE1D7'];
+    smeRing.update();
+  }
+  if(trendChart){
+    trendChart.data.datasets[0].data=p.trend;
+    trendChart.data.datasets[0].borderColor=p.trendColor;
+    trendChart.data.datasets[0].pointBackgroundColor=p.trendColor;
+    trendChart.data.datasets[0].backgroundColor=p.trendColor+'14';
+    trendChart.update();
+  }
+}
+
+// ── SIMULATOR ──
+function clamp(v){return Math.max(0,Math.min(100,v));}
+function updateSim(){
+  var fps=parseInt(document.getElementById('sl-fps').value);
+  var util=parseInt(document.getElementById('sl-util').value);
+  var gmv=parseInt(document.getElementById('sl-gmv').value);
+  var conc=parseInt(document.getElementById('sl-conc').value);
+  var cargo=parseInt(document.getElementById('sl-cargo').value);
+  var vf=document.getElementById('v-fps');
+  vf.textContent=(fps>=0?'+':'')+fps+'%';
+  vf.style.color=fps<-15?C_RED:fps<0?C_AMBER_T:C_TEAL_D;
+  var vu=document.getElementById('v-util');
+  vu.textContent=util+' days late';
+  vu.style.color=util>10?C_RED:util>3?C_AMBER_T:C_TEAL_D;
+  var vg=document.getElementById('v-gmv');
+  vg.textContent=(gmv>=0?'+':'')+gmv+'%';
+  vg.style.color=gmv<-15?C_RED:gmv<0?C_AMBER_T:C_TEAL_D;
+  var vc=document.getElementById('v-conc');
+  vc.textContent=conc+'%';
+  vc.style.color=conc>60?C_RED:conc>45?C_AMBER_T:C_TEAL_D;
+  var vk=document.getElementById('v-cargo');
+  vk.textContent=(cargo>=0?'+':'')+cargo+'%';
+  vk.style.color=cargo<-15?C_RED:cargo<0?C_AMBER_T:C_TEAL_D;
+  var fS=clamp(55+fps*1.15);
+  var uS=clamp(88-util*2.8);
+  var gS=clamp(58+gmv*0.85);
+  var cS=clamp(98-conc*0.85);
+  var kS=clamp(60+cargo*0.85);
+  var comp=Math.round(fS*0.38+uS*0.14+gS*0.14+cS*0.20+kS*0.14);
+  var se=document.getElementById('sim-score');
+  se.textContent=comp;
+  se.style.color=comp<45?C_RED:comp<65?C_AMBER_T:C_TEAL_D;
+  var sp=document.getElementById('sim-status-pill');
+  if(comp<45)sp.innerHTML='<span class="pill p-red" style="font-size:13px;padding:6px 18px">&#9679; Early Warning Alert</span>';
+  else if(comp<65)sp.innerHTML='<span class="pill p-amber" style="font-size:13px;padding:6px 18px">&#9679; Watch List</span>';
+  else sp.innerHTML='<span class="pill p-teal" style="font-size:13px;padding:6px 18px">&#9679; Stable</span>';
+  function rt(v){
+    if(v<40)return{txt:'Weak',col:C_RED,tc:C_RED_T};
+    if(v<60)return{txt:'Moderate',col:C_AMBER,tc:C_AMBER_T};
+    return{txt:'Strong',col:C_TEAL,tc:C_TEAL_D};
+  }
+  var sd=[
+    Object.assign({label:'Cash flow (FPS)',pct:Math.round(fS)},rt(fS)),
+    Object.assign({label:'Payment behaviour',pct:Math.round(uS)},rt(uS)),
+    Object.assign({label:'Business activity (GMV)',pct:Math.round(gS)},rt(gS)),
+    Object.assign({label:'Customer concentration',pct:Math.round(cS)},rt(cS)),
+    Object.assign({label:'Trade / cargo activity',pct:Math.round(kS)},rt(kS))
+  ];
+  renderShap('sim-shap',sd);
+  var az=document.getElementById('sim-alert-zone');
+  if(comp<45&&fps<-20){
+    az.innerHTML='<div class="alert-card alert-red" style="margin-top:10px"><div class="alert-company"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;fill:currentColor;stroke:none;vertical-align:-0.12em"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Early warning triggered</div><div class="alert-desc">FPS inflow drop of <strong>'+fps+'%</strong> matches the Stage 1 to Stage 2 migration pattern. Confidence: '+Math.min(95,60+Math.abs(fps))+'%. Recommended: schedule a borrower call and request management accounts while there is still time to act.</div></div>';
+  } else {
+    az.innerHTML='';
+  }
+  return comp;
+}
+
+// ── LIVE DEMO: 60-day inflow drop fires the alert in real time (Phase 0) ──
+var DEMO_START={fps:6,util:0,gmv:6,conc:44,cargo:10};
+var DEMO_END={fps:-34,util:0,gmv:-8,conc:68,cargo:-5};
+var demoTimer=null,firedDay=null;
+function setSliders(s){
+  document.getElementById('sl-fps').value=s.fps;
+  document.getElementById('sl-util').value=s.util;
+  document.getElementById('sl-gmv').value=s.gmv;
+  document.getElementById('sl-conc').value=s.conc;
+  document.getElementById('sl-cargo').value=s.cargo;
+}
+function demoControls(disabled){
+  ['sl-fps','sl-util','sl-gmv','sl-conc','sl-cargo'].forEach(function(id){document.getElementById(id).disabled=disabled;});
+  document.getElementById('demo-run').disabled=disabled;
+}
+function runDemo(){
+  if(demoTimer)return;
+  firedDay=null;
+  document.getElementById('demo-fired').style.display='none';
+  document.getElementById('demo-timeline').style.display='none';
+  demoControls(true);
+  var day=0;
+  demoTimer=setInterval(function(){
+    var t=day/60;
+    var e=1-Math.pow(1-t,1.8);
+    setSliders({
+      fps:Math.round(DEMO_START.fps+(DEMO_END.fps-DEMO_START.fps)*e),
+      util:0,
+      gmv:Math.round(DEMO_START.gmv+(DEMO_END.gmv-DEMO_START.gmv)*e),
+      conc:Math.round(DEMO_START.conc+(DEMO_END.conc-DEMO_START.conc)*e),
+      cargo:Math.round(DEMO_START.cargo+(DEMO_END.cargo-DEMO_START.cargo)*e)
+    });
+    var comp=updateSim();
+    document.getElementById('demo-fill').style.width=(t*100)+'%';
+    document.getElementById('demo-day').textContent='Day '+day+' of 60'+(day===60?': today':'');
+    var fpsNow=parseInt(document.getElementById('sl-fps').value);
+    if(firedDay===null&&comp<45&&fpsNow<-20){
+      firedDay=day;
+      var fb=document.getElementById('demo-fired');
+      fb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:13px;height:13px;fill:currentColor;stroke:none;vertical-align:-0.12em"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg> Early-warning alert fired on Day '+day+' of 60, while the borrower is still paying on time. A quarterly review would not see this for another 60-90 days.';
+      fb.style.display='block';
+      document.getElementById('demo-timeline').style.display='block';
+    }
+    if(day>=60){
+      clearInterval(demoTimer);demoTimer=null;
+      demoControls(false);
+    }
+    day++;
+  },85);
+}
+function resetDemo(){
+  if(demoTimer){clearInterval(demoTimer);demoTimer=null;}
+  demoControls(false);
+  firedDay=null;
+  document.getElementById('demo-fill').style.width='0%';
+  document.getElementById('demo-day').textContent='Day 0 of 60';
+  document.getElementById('demo-fired').style.display='none';
+  document.getElementById('demo-timeline').style.display='none';
+  setSliders(DEMO_END);
+  updateSim();
+}
+
+// ── COUNT-UP ──
+function animateNum(el,from,to,ms){
+  var t0=null;
+  function tick(ts){
+    if(t0===null)t0=ts;
+    var k=Math.min(1,(ts-t0)/ms);
+    var e=1-Math.pow(1-k,3);
+    el.textContent=Math.round(from+(to-from)*e);
+    if(k<1)requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+// ── INTERACTIVE PLAN (deck p.14: specific actions with estimated point impact) ──
+var curPersona='lucky';
+function planCalc(instant){
+  var p=PERSONAS[curPersona];
+  var total=0,picked=0,nPicked=0;
+  p.actions.forEach(function(a,i){
+    total+=a.mid;
+    var cb=document.getElementById('ack-'+i);
+    var on=cb?cb.checked:true;
+    var item=document.getElementById('act-'+i);
+    if(item)item.className='action-item'+(on?'':' off');
+    if(on){picked+=a.mid;nPicked++;}
+  });
+  var frac=total>0?picked/total:0;
+  var proj=p.score+Math.round(p.projGain*frac);
+  var el=document.getElementById('proj-num');
+  var from=instant?p.score:parseInt(el.textContent)||p.score;
+  animateNum(el,from,proj,instant?500:380);
+  document.getElementById('proj-side').innerHTML='Estimated score in 6 months<br><span style="color:'+(proj>p.score?C_TEAL_D:'var(--text3)')+';font-weight:600">'+(proj>p.score?'&#8679; +'+(proj-p.score)+' points':'no actions selected')+' from today, '+p.score+'</span><br><span style="font-size:11px;color:var(--text3)">'+nPicked+' of '+p.actions.length+' actions selected</span>';
+  document.getElementById('proj-foot').textContent=p.projFoot+' Action effects overlap, so the combined uplift is dampened rather than a simple sum.';
+  var cv=document.getElementById('proj-spark');
+  if(cv){
+    var pts=[];
+    for(var i=0;i<=6;i++){var k=i/6;pts.push(p.score+(proj-p.score)*(1-Math.pow(1-k,2)));}
+    var ctx=cv.getContext('2d');
+    ctx.clearRect(0,0,cv.width,cv.height);
+    var mn=Math.min(p.score,proj)-3,mx=Math.max(p.score,proj)+3;
+    var Xf=function(i){return 6+i*(cv.width-12)/6;};
+    var Yf=function(v){return cv.height-8-(v-mn)*(cv.height-16)/(mx-mn);};
+    ctx.setLineDash([3,3]);ctx.strokeStyle='rgba(43,8,12,0.25)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(6,Yf(p.score));ctx.lineTo(cv.width-6,Yf(p.score));ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();pts.forEach(function(v,i){i===0?ctx.moveTo(Xf(i),Yf(v)):ctx.lineTo(Xf(i),Yf(v));});
+    ctx.strokeStyle=C_TEAL_D;ctx.lineWidth=2.2;ctx.lineJoin='round';ctx.stroke();
+    ctx.beginPath();ctx.arc(Xf(6),Yf(proj),3.2,0,Math.PI*2);ctx.fillStyle=C_TEAL_D;ctx.fill();
+  }
+}
+
+// ── PORTFOLIO RADAR (the deck radar motif as a working instrument) ──
+var SECTOR_ANGLE={'Trading':18,'Trade & Logistics':58,'F&B / Retail':98,'Import / Wholesale':138,'IT Services':178,'Manufacturing':218,'Logistics':258,'F&B':298,'Textiles':338,'F&B / eCommerce':98,'Creative Services':178,'Electronics':218};
+function blipColor(st){return st==='alert'?'#E89AA6':st==='watch'?'#EE9A48':'#5FD08A';}
+function renderRadar(){
+  var stage=document.getElementById('radar-stage');
+  if(!stage)return;
+  var html='';
+  html+='<div class="r-zone" style="width:94%;height:94%;background:rgba(46,158,91,0.07)"></div>';
+  html+='<div class="r-zone" style="width:57%;height:57%;background:rgba(217,119,43,0.12)"></div>';
+  html+='<div class="r-zone" style="width:36%;height:36%;background:rgba(181,0,41,0.16)"></div>';
+  [25,50,75,94].forEach(function(d){html+='<div class="r-ring" style="width:'+d+'%;height:'+d+'%"></div>';});
+  html+='<div class="r-cross" style="left:50%;top:3%;bottom:3%;width:1px"></div>';
+  html+='<div class="r-cross" style="top:50%;left:3%;right:3%;height:1px"></div>';
+  html+='<div class="r-sweep"></div>';
+  html+='<div class="r-hub"></div>';
+  function place(name,sub,score,angBase,jit,color,prospect,click){
+    var ang=(angBase+jit)%360;
+    var r=10+Math.max(0,Math.min(70,score-30))*(37/70);
+    var rad=ang*Math.PI/180;
+    var x=50+r*Math.cos(rad), y=50+r*Math.sin(rad);
+    var delay=(ang/360*8).toFixed(2);
+    return'<div class="rblip'+(prospect?' prospect':'')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;background:'+color+';color:'+color+';animation-delay:'+delay+'s" onclick="'+click+'"><div class="btip">'+name+'<small>Score '+score+' &middot; '+sub+'</small></div></div>';
+  }
+  PORTFOLIO.forEach(function(r,i){
+    html+=place(r.name,r.status==='alert'?'Alert':r.status==='watch'?'Watch':'Stable',r.score,SECTOR_ANGLE[r.sector]||0,i*9,blipColor(r.status),false,'openReport('+i+')');
+  });
+  OPPS.forEach(function(o,i){
+    var ang=(SECTOR_ANGLE[o.sector]||0)+150+i*31;
+    html+=place(o.name,'Prospect',o.score,ang,0,'#C9912E',true,'openReport('+i+',true)');
+  });
+  stage.innerHTML=html;
+}
+
+// ── LIVE SIGNAL FEED (continuous ingestion, simulated) ──
+var FEED_POOL=[
+  {i:'phone',t:'FPS inflow received: Lucky Star Trading, +HK$12,400',y:'pos'},
+  {i:'bolt',t:'CLP payment confirmed on time: New World Bakery',y:'pos'},
+  {i:'cart',t:'eShop settlement batch: Green Field Organic, 214 orders',y:'pos'},
+  {i:'ship',t:'Cargo manifest filed: HK Precision Mfg., 2 export lots',y:''},
+  {i:'building',t:'BR record verified: Kowloon Tech Solutions',y:''},
+  {i:'phone',t:'FPS inflow received: Harbour City Logistics, +HK$8,150',y:'pos'},
+  {i:'water',t:'WSD payment 11 days late: Silver Peak F&B',y:'neg'},
+  {i:'trendDown',t:'Signal recomputed: Golden Harbour Trading, cash-flow category 30',y:'bad'},
+  {i:'users',t:'Peer benchmark refreshed: Trading sector, 1,240 firms',y:''},
+  {i:'phone',t:'FPS outflow pattern stable: Eastern Pearl Textile',y:''},
+  {i:'cart',t:'POS volume up 6% week on week: New World Bakery',y:'pos'},
+  {i:'ship',t:'New trade partner detected: Alpha Precision Tools',y:'pos'},
+  {i:'bolt',t:'HK Electric payment 3 days early: Lucky Star Trading',y:'pos'},
+  {i:'receipt',t:'Tax filing status current: Pacific Rim Imports',y:''}
+];
+var feedIdx=0;
+function feedTime(){
+  var d=new Date();
+  function z(n){return(n<10?'0':'')+n;}
+  return z(d.getHours())+':'+z(d.getMinutes());
+}
+function tickFeed(){
+  if(document.hidden)return;
+  var list=document.getElementById('feed-list');
+  if(!list)return;
+  var m=FEED_POOL[feedIdx%FEED_POOL.length];feedIdx++;
+  var row=document.createElement('div');
+  row.className='feed-row '+m.y;
+  var fc=m.y==='bad'?C_RED:m.y==='neg'?C_AMBER_T:m.y==='pos'?C_TEAL_D:'var(--slate2)';row.innerHTML='<span style="flex-shrink:0;display:flex;color:'+fc+'">'+svgIcon(m.i,15)+'</span><span>'+m.t+'</span><span class="feed-time">'+feedTime()+'</span>';
+  list.insertBefore(row,list.firstChild);
+  while(list.children.length>7)list.removeChild(list.lastChild);
+}
+function startFeed(){
+  for(var k=0;k<4;k++)tickFeed();
+  setInterval(tickFeed,3200);
+}
+
+// ── GUIDED TOUR (presentation aid) ──
+var TOUR=[
+  {go:function(){gotoView('bank');bankTab('portfolio');},sel:'#pc-portfolio',h:'The whole book, alive',d:'Every borrower scored from live consented signals. Filter by sector, size and location, or drag the monitoring timeline to replay how risk moved through the year.'},
+  {go:function(){gotoView('bank');bankTab('radar');},sel:'#radar-card',h:'Continuous monitoring as an instrument',d:'Distance from centre is the composite score. The red core is the early-warning zone; dashed gold blips are creditworthy prospects not yet borrowing. Click any blip for its report.'},
+  {go:function(){gotoView('bank');bankTab('alerts');},sel:'#al-1',h:'60 to 90 days early',d:'A plain-English reason and a concrete next step, raised while the borrower is still paying on time. Never a black box.'},
+  {go:function(){gotoView('bank');bankTab('alerts');openReport(1);},sel:'.rpt',h:'One click, one report',d:'The alternative-credit package lands beside the credit memo in seconds: score, grade, risk level, signal coverage, peer percentile. Weeks of assessment work, compressed.'},
+  {go:function(){closeReport();gotoView('bank');bankTab('simulate');},sel:'#demo-strip-card',h:'Press Run',d:'Sixty days of decline replayed in five seconds. Watch the alert fire in real time, then see the head start it buys on the timeline below.'},
+  {go:function(){gotoView('sme');smeTab('overview');setPersona('lucky');var ps=document.getElementById('persona-sel');if(ps)ps.value='lucky';},sel:'#sme-hero-card',h:'The same engine, facing the owner',d:'Lucky Star sees 72, why it rose, and where it sits among 1,240 similar firms. Nine steady years of operating data, finally visible.'},
+  {go:function(){gotoView('sme');smeTab('actions');},sel:'#plan-card',h:'Actions, not lectures',d:'Each step carries an estimated point impact. Tick them on and off and the projected score responds.'},
+  {go:function(){gotoView('consent');},sel:'#flow-card',h:'Consent once, signals flow',d:'Raw records stop at the boundary; only derived risk signals cross into the bank. Revoke a source and its lane stops immediately.'}
+];
+var tourIdx=-1,tourHl=null,tourCard=null;
+function startTour(){
+  if(tourHl)endTour();
+  tourHl=document.createElement('div');tourHl.id='tour-hl';document.body.appendChild(tourHl);
+  tourCard=document.createElement('div');tourCard.id='tour-card';document.body.appendChild(tourCard);
+  tourIdx=-1;nextTour();
+}
+function tourShow(){
+  var st=TOUR[tourIdx];
+  try{st.go();}catch(e){}
+  setTimeout(function(){
+    if(!tourHl)return;
+    var el=document.querySelector(st.sel);
+    if(!el){endTour();return;}
+    if(el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});
+    setTimeout(function(){
+      if(!tourHl)return;
+      var rc=el.getBoundingClientRect();
+      tourHl.style.left=(rc.left-8)+'px';
+      tourHl.style.top=(rc.top-8)+'px';
+      tourHl.style.width=(rc.width+16)+'px';
+      tourHl.style.height=(rc.height+16)+'px';
+      var below=rc.bottom+16, cardH=180;
+      var top=below+cardH<window.innerHeight?below:Math.max(12,rc.top-cardH-16);
+      var left=Math.max(12,Math.min(window.innerWidth-360,rc.left));
+      tourCard.style.top=top+'px';
+      tourCard.style.left=left+'px';
+      tourCard.innerHTML='<h4>'+st.h+'</h4><p>'+st.d+'</p><div class="tour-foot"><span class="tour-step">'+(tourIdx+1)+' / '+TOUR.length+'</span>'+(tourIdx>0?'<button class="tour-btn-s ghost" onclick="prevTour()">Back</button>':'')+'<button class="tour-btn-s ghost" onclick="endTour()">End</button><button class="tour-btn-s" onclick="nextTour()">'+(tourIdx<TOUR.length-1?'Next':'Finish')+'</button></div>';
+    },430);
+  },360);
+}
+function nextTour(){
+  if(tourIdx>=TOUR.length-1){endTour();return;}
+  tourIdx++;tourShow();
+}
+function prevTour(){
+  if(tourIdx<=0)return;
+  tourIdx--;tourShow();
+}
+function endTour(){
+  closeReport();
+  if(tourHl){tourHl.remove();tourHl=null;}
+  if(tourCard){tourCard.remove();tourCard=null;}
+  tourIdx=-1;
+}
+
+// ── CONSENT FLOW ANIMATION (raw data stops at the boundary; only derived signals cross) ──
+var _flowOn=false,flowParts=[],flowLast=0,flowSpawn=[];
+function flowStart(){
+  if(_flowOn)return;
+  _flowOn=true;flowLast=0;flowParts=[];
+  flowSpawn=CONSENT_SRCS.map(function(s,i){return 360*i;});
+  requestAnimationFrame(flowFrame);
+}
+function flowStop(){_flowOn=false;flowParts=[];}
+function flowFrame(ts){
+  if(!_flowOn)return;
+  var cv=document.getElementById('flow-cv');
+  if(!cv){_flowOn=false;return;}
+  var ctx=cv.getContext('2d');
+  var W=cv.width,H=cv.height;
+  if(!flowLast)flowLast=ts;
+  var dt=Math.min(50,ts-flowLast);flowLast=ts;
+  var laneY=function(i){return 24+i*25;};
+  var xb=W*0.56, boxX=W*0.66;
+  ctx.clearRect(0,0,W,H);
+  ctx.font='10px DM Sans, sans-serif';
+  CONSENT_SRCS.forEach(function(s,i){
+    var y=laneY(i);
+    ctx.globalAlpha=consentState[i]?1:0.3;
+    ctx.fillStyle='#E3C078';
+    ctx.beginPath();ctx.arc(12,y,3.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.75)';
+    var nm=s.name.length>26?s.name.slice(0,24)+'..':s.name;
+    ctx.fillText(nm,22,y+3);
+    ctx.globalAlpha=1;
+    ctx.strokeStyle='rgba(201,145,46,0.10)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(12,y);ctx.lineTo(boxX-4,y);ctx.stroke();
+    flowSpawn[i]-=dt;
+    if(flowSpawn[i]<=0){
+      if(consentState[i])flowParts.push({lane:i,x:165});
+      flowSpawn[i]=1500+(i%3)*430;
+    }
+  });
+  ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(194,98,46,0.7)';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(xb,8);ctx.lineTo(xb,H-8);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#EE9A48';ctx.font='9.5px DM Sans, sans-serif';
+  ctx.save();ctx.translate(xb-5,H-12);ctx.rotate(-Math.PI/2);ctx.fillText('RAW DATA BOUNDARY',0,0);ctx.restore();
+  ctx.fillStyle='rgba(201,145,46,0.10)';
+  ctx.strokeStyle='rgba(201,145,46,0.5)';
+  if(ctx.roundRect){ctx.beginPath();ctx.roundRect(boxX,12,W-boxX-10,H-24,8);ctx.fill();ctx.stroke();}
+  else{ctx.fillRect(boxX,12,W-boxX-10,H-24);ctx.strokeRect(boxX,12,W-boxX-10,H-24);}
+  ctx.fillStyle='#E3C078';ctx.font='10.5px DM Sans, sans-serif';
+  ctx.fillText('BOCHK risk store',boxX+12,30);
+  ctx.fillStyle='rgba(255,255,255,0.55)';ctx.font='9.5px DM Sans, sans-serif';
+  ctx.fillText('derived signals only',boxX+12,44);
+  for(var k=flowParts.length-1;k>=0;k--){
+    var p=flowParts[k];
+    p.x+=dt*0.055;
+    var y2=laneY(p.lane);
+    if(p.x>W-26){flowParts.splice(k,1);continue;}
+    if(p.x<xb){
+      ctx.fillStyle='#8A6F50';
+      ctx.beginPath();ctx.arc(p.x,y2,3,0,Math.PI*2);ctx.fill();
+    }else{
+      ctx.fillStyle='#C9912E';
+      ctx.fillRect(p.x-3,y2-3,6,6);
+    }
+  }
+  requestAnimationFrame(flowFrame);
+}
+
+// ── VIEW SWITCHING ──
+function gotoView(v){
+  ['bank','sme','consent'].forEach(function(id){
+    document.getElementById('view-'+id).classList.remove('active');
+    document.getElementById('btn-'+id).classList.remove('active');
+  });
+  document.getElementById('view-'+v).classList.add('active');
+  document.getElementById('btn-'+v).classList.add('active');
+  if(v==='consent')flowStart();else flowStop();
+}
+function bankTab(tab){
+  ['portfolio','radar','alerts','opportunities','simulate'].forEach(function(t){
+    document.getElementById('bk-'+t).style.display='none';
+    document.getElementById('bk-btn-'+t).classList.remove('active');
+  });
+  document.getElementById('bk-'+tab).style.display='block';
+  document.getElementById('bk-btn-'+tab).classList.add('active');
+}
+function smeTab(tab){
+  ['overview','breakdown','actions','apply'].forEach(function(t){
+    document.getElementById('sm-'+t).style.display='none';
+    document.getElementById('sm-btn-'+t).classList.remove('active');
+  });
+  document.getElementById('sm-'+tab).style.display='block';
+  document.getElementById('sm-btn-'+tab).classList.add('active');
+}
+
+// ── INIT ──
+buildFilterOptions();
+setMonth(11);
+renderRadar();
+window.addEventListener('load',function(){
+  startFeed();
+  [['m-total',84],['m-alert',3],['m-watch',11],['m-stable',70]].forEach(function(x,i){
+    var el=document.getElementById(x[0]);
+    if(el)setTimeout(function(){animateNum(el,0,x[1],750);},i*110);
+  });
+  var hasChart = (typeof Chart !== 'undefined');
+  if(hasChart){
+    new Chart(document.getElementById('health-chart'),{type:'doughnut',data:{labels:['Stable','Watch','Alert'],datasets:[{data:[70,11,3],backgroundColor:['#2E9E5B','#D9772B','#B50029'],borderWidth:3,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}});
+    smeRing=new Chart(document.getElementById('sme-ring'),{type:'doughnut',data:{datasets:[{data:[72,28],backgroundColor:['#2E9E5B','#EBE1D7'],borderWidth:0}]},options:{responsive:false,cutout:'78%',plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+    trendChart=new Chart(document.getElementById('trend-chart'),{type:'line',data:{labels:['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'],datasets:[{label:'Credit score',data:[60,61,62,63,63,64,65,66,66,67,68,72],borderColor:'#15703D',backgroundColor:'rgba(46,158,91,0.10)',borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#15703D',fill:true,tension:0.35}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:30,max:80,grid:{color:'rgba(43,8,12,0.06)'},ticks:{font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:11}}}}}});
+  }
+  setPersona('lucky');
+  updateSim();
+});
+</script>
+</body>
+</html>
