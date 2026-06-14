@@ -345,6 +345,32 @@ input[type=range]{width:100%;accent-color:var(--teal-dk);cursor:pointer;}
   .scrub-bar{flex-wrap:wrap;}
 }
 .divider{height:1px;background:var(--border);margin:16px 0;}
+/* ── PHONE / MOBILE RESPONSIVE (added) ── */
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;}
+canvas{max-width:100%;}
+@media (max-width:600px){
+  html{font-size:13px;}
+  .page-wrap{padding:16px 12px 40px;}
+  #topbar{padding:8px 12px;gap:6px;}
+  .top-nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .top-nav::-webkit-scrollbar{display:none;}
+  .top-btn{padding:7px 11px;font-size:12px;white-space:nowrap;}
+  .top-right{gap:10px;}
+  .grid-4,.grid-2,.grid-2-3,.grid-3,.rpt-grid{grid-template-columns:1fr;gap:12px;}
+  .grid-4>*,.grid-2>*,.grid-2-3>*,.grid-3>*,.rpt-grid>*{min-width:0;}
+  .card{padding:16px 15px;}
+  #rpt-spark1,#rpt-spark2{width:100%!important;height:auto!important;}
+  .subnav{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .subnav::-webkit-scrollbar{display:none;}
+  .shap-top{flex-wrap:wrap;}
+  .shap-label{width:100%;margin-bottom:5px;}
+  .shap-val{width:auto;margin-left:auto;}
+  .tl-label{font-size:9.5px;line-height:1.4;}
+  .tl-day{font-size:10.5px;}
+  .rpt{max-width:100%;}
+  .demo-desc,.demo-progress,.demo-fired{max-width:100%;}
+  .bochk-bar{position:static;height:auto;flex-wrap:wrap;gap:4px 10px;padding:11px 14px;font-size:10px;line-height:1.6;text-align:center;}
+}
 </style>
 </head>
 <body>
@@ -424,8 +450,8 @@ input[type=range]{width:100%;accent-color:var(--teal-dk);cursor:pointer;}
         </select>
         <span class="filter-count" id="f-count"></span>
       </div>
-      <table class="tbl"><thead><tr><th>Company</th><th>Sector</th><th>Loan (HK$M)</th><th>Alt. Score</th><th>30d Trend</th><th>Score history</th><th>Status</th><th>Signal age</th></tr></thead>
-      <tbody id="ptbl"></tbody></table>
+      <div class="tbl-scroll"><table class="tbl"><thead><tr><th>Company</th><th>Sector</th><th>Loan (HK$M)</th><th>Alt. Score</th><th>30d Trend</th><th>Score history</th><th>Status</th><th>Signal age</th></tr></thead>
+      <tbody id="ptbl"></tbody></table></div>
       <div style="font-size:11px;color:var(--text3);margin-top:10px">Click any borrower to open the per-deal alternative-credit report. Drag the timeline to replay how the book moved month by month. Showing a 9-borrower sample of the 84-borrower book.</div>
     </div>
     <div class="grid-3">
